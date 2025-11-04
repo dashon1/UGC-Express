@@ -1,0 +1,54 @@
+import { useState, useEffect } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { supabase } from './lib/supabase'
+import { User } from '@supabase/supabase-js'
+import Dashboard from './pages/Dashboard'
+import WorkflowBuilder from './pages/WorkflowBuilder'
+import ExecutionMonitor from './pages/ExecutionMonitor'
+import Login from './pages/Login'
+
+const queryClient = new QueryClient()
+
+function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    // Check active session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+      setLoading(false)
+    })
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-900">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    )
+  }
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Router>
+        <Routes>
+          <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+          <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+          <Route path="/builder/:id?" element={user ? <WorkflowBuilder user={user} /> : <Navigate to="/login" />} />
+          <Route path="/executions/:id?" element={user ? <ExecutionMonitor user={user} /> : <Navigate to="/login" />} />
+        </Routes>
+      </Router>
+    </QueryClientProvider>
+  )
+}
+
+export default App

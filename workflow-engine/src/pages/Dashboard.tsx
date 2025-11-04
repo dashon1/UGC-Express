@@ -1,0 +1,292 @@
+import { useState, useEffect } from 'react'
+import { User } from '@supabase/supabase-js'
+import { Link, useNavigate } from 'react-router-dom'
+import { supabase, Workflow } from '../lib/supabase'
+import { 
+  Workflow as WorkflowIcon, 
+  Plus, 
+  Play, 
+  Clock, 
+  DollarSign,
+  LogOut,
+  Sparkles,
+  Image,
+  Video,
+  Bot
+} from 'lucide-react'
+
+interface DashboardProps {
+  user: User
+}
+
+export default function Dashboard({ user }: DashboardProps) {
+  const navigate = useNavigate()
+  const [workflows, setWorkflows] = useState<Workflow[]>([])
+  const [templates, setTemplates] = useState<Workflow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [stats, setStats] = useState({ total: 0, executions: 0, cost: 0 })
+
+  useEffect(() => {
+    loadWorkflows()
+    loadTemplates()
+    loadStats()
+  }, [user])
+
+  const loadWorkflows = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('workflows')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('is_template', false)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      setWorkflows(data || [])
+    } catch (err) {
+      console.error('Error loading workflows:', err)
+    }
+  }
+
+  const loadTemplates = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('workflows')
+        .select('*')
+        .eq('is_template', true)
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+      setTemplates(data || [])
+    } catch (err) {
+      console.error('Error loading templates:', err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const loadStats = async () => {
+    try {
+      const { data: executions } = await supabase
+        .from('workflow_executions')
+        .select('total_cost')
+        .eq('user_id', user.id)
+
+      const totalCost = executions?.reduce((sum, e) => sum + Number(e.total_cost), 0) || 0
+
+      setStats({
+        total: workflows.length,
+        executions: executions?.length || 0,
+        cost: totalCost
+      })
+    } catch (err) {
+      console.error('Error loading stats:', err)
+    }
+  }
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+  }
+
+  const useTemplate = async (template: Workflow) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('workflow-management', {
+        body: {
+          action: 'create',
+          userId: user.id,
+          workflow: {
+            name: `${template.name} (Copy)`,
+            description: template.description,
+            workflow_schema: template.workflow_schema,
+            is_template: false
+          }
+        }
+      })
+
+      if (error) throw error
+      
+      if (data?.data && data.data[0]) {
+        navigate(`/builder/${data.data[0].id}`)
+      }
+    } catch (err) {
+      console.error('Error using template:', err)
+      alert('Failed to use template')
+    }
+  }
+
+  const getWorkflowIcon = (type: string) => {
+    switch (type) {
+      case 'ai_agent': return <Bot className="w-5 h-5" />
+      case 'image_generation': return <Image className="w-5 h-5" />
+      case 'video_generation': return <Video className="w-5 h-5" />
+      default: return <Sparkles className="w-5 h-5" />
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gray-900">
+        <div className="text-white text-xl">Loading...</div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900">
+      <nav className="bg-gray-800 border-b border-gray-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-3">
+              <div className="bg-purple-600 p-2 rounded-lg">
+                <WorkflowIcon className="w-6 h-6 text-white" />
+              </div>
+              <span className="text-xl font-bold text-white">MiniMax AI Workflow Engine</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-gray-300 text-sm">{user.email}</span>
+              <button
+                onClick={handleSignOut}
+                className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition"
+              >
+                <LogOut className="w-4 h-4" />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-400 text-sm">Total Workflows</p>
+                <p className="text-3xl font-bold text-white mt-1">{stats.total}</p>
+              </div>
+              <div className="bg-purple-600/20 p-3 rounded-lg">
+                <WorkflowIcon className="w-6 h-6 text-purple-400" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-400 text-sm">Executions</p>
+                <p className="text-3xl font-bold text-white mt-1">{stats.executions}</p>
+              </div>
+              <div className="bg-blue-600/20 p-3 rounded-lg">
+                <Clock className="w-6 h-6 text-blue-400" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-gray-400 text-sm">Total Cost</p>
+                <p className="text-3xl font-bold text-white mt-1">${stats.cost.toFixed(2)}</p>
+              </div>
+              <div className="bg-green-600/20 p-3 rounded-lg">
+                <DollarSign className="w-6 h-6 text-green-400" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold text-white">Workflow Templates</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {templates.map((template) => {
+              const firstStepType = template.workflow_schema.steps[0]?.type || 'ai_agent'
+              return (
+                <div key={template.id} className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-purple-500 transition cursor-pointer">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="bg-purple-600/20 p-3 rounded-lg">
+                      {getWorkflowIcon(firstStepType)}
+                    </div>
+                    <button
+                      onClick={() => useTemplate(template)}
+                      className="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition"
+                    >
+                      Use Template
+                    </button>
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-2">{template.name}</h3>
+                  <p className="text-gray-400 text-sm mb-4">{template.description}</p>
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <span>{template.workflow_schema.steps.length} steps</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-2xl font-bold text-white">My Workflows</h2>
+            <Link
+              to="/builder"
+              className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition"
+            >
+              <Plus className="w-5 h-5" />
+              Create Workflow
+            </Link>
+          </div>
+
+          {workflows.length === 0 ? (
+            <div className="bg-gray-800 rounded-xl p-12 border border-gray-700 text-center">
+              <WorkflowIcon className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">No workflows yet</h3>
+              <p className="text-gray-400 mb-6">Get started by creating a new workflow or using a template</p>
+              <Link
+                to="/builder"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition"
+              >
+                <Plus className="w-5 h-5" />
+                Create Your First Workflow
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {workflows.map((workflow) => (
+                <div key={workflow.id} className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-purple-500 transition">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-white mb-1">{workflow.name}</h3>
+                      <p className="text-gray-400 text-sm mb-2">{workflow.description}</p>
+                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                        <span>{workflow.workflow_schema.steps.length} steps</span>
+                        <span>Created {new Date(workflow.created_at).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        to={`/builder/${workflow.id}`}
+                        className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition"
+                      >
+                        Edit
+                      </Link>
+                      <Link
+                        to={`/executions`}
+                        state={{ workflowId: workflow.id }}
+                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition"
+                      >
+                        <Play className="w-4 h-4" />
+                        Run
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
