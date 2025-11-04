@@ -1,0 +1,76 @@
+{
+  "todos": {
+    "Coordinator": {
+      "1": {
+        "id": "1",
+        "content": "Set up monorepo infrastructure and project structure",
+        "details": "1. Create monorepo with pnpm workspace\n2. Set up packages: server (backend), web (Next.js), mobile (React Native)\n3. Configure shared TypeScript configs, ESLint, Prettier\n4. Set up Docker configurations for development and production\n5. Create initial package.json files with dependencies",
+        "status": "pending",
+        "priority": "high"
+      },
+      "2": {
+        "id": "2",
+        "content": "Design and implement backend architecture",
+        "details": "1. Set up TypeScript Node.js server with Express/Fastify\n2. Implement database schema (PostgreSQL) for workflows, users, workspaces\n3. Create authentication system with workspace management\n4. Build core services: Ingestion Engine, Escape Engine, Agent Router, Blueprint Generator, Cost Service\n5. Set up Redis for caching and session management\n6. Implement S3/R2 integration for file storage\n7. Add KMS integration for credential management",
+        "status": "pending",
+        "priority": "high"
+      },
+      "3": {
+        "id": "3",
+        "content": "Build n8n workflow processing engine",
+        "details": "1. Create n8n JSON parser to extract workflow structure\n2. Implement workflow-to-app converter (blueprint generator)\n3. Build DAG visualization engine\n4. Create escape editor for workflow customization\n5. Implement execution engine for running workflows\n6. Add support for the 4 workflow types: Marketing Agent, Influencer Ad Creative, Photo Shoot, UGC Video",
+        "status": "pending",
+        "priority": "high"
+      },
+      "4": {
+        "id": "4",
+        "content": "Develop AI agent integration system",
+        "details": "1. Implement agent router for multiple AI models (OpenAI, Claude, etc.)\n2. Create prompt management system\n3. Build cost tracking and quota management\n4. Implement AI agent memory buffer system\n5. Add support for agent tools and function calling\n6. Create agent guidance system for workflow building",
+        "status": "pending",
+        "priority": "high"
+      },
+      "5": {
+        "id": "5",
+        "content": "Build web frontend (Next.js/React)",
+        "details": "1. Create responsive UI with workflow editor interface\n2. Implement DAG visualization component\n3. Build prompt/cost/QA management tabs\n4. Create run dashboard with execution monitoring\n5. Add workspace and user management UI\n6. Implement authentication flows\n7. Add Stripe subscription management interface",
+        "status": "pending",
+        "priority": "medium"
+      },
+      "6": {
+        "id": "6",
+        "content": "Develop mobile app (React Native)",
+        "details": "1. Set up React Native project with navigation\n2. Create mobile-optimized workflow viewer\n3. Implement simplified workflow execution interface\n4. Add push notifications for workflow completion\n5. Create mobile dashboard for monitoring runs\n6. Implement offline capabilities for viewing workflows",
+        "status": "pending",
+        "priority": "medium"
+      },
+      "7": {
+        "id": "7",
+        "content": "Implement third-party integrations",
+        "details": "1. Google Sheets API integration for data input/output\n2. Cloudinary integration for image/video processing\n3. KAI/Fal/File.ai API integrations for AI services\n4. n8n API integration for workflow import/export\n5. Stripe integration for subscription billing\n6. Add webhook support for external triggers",
+        "status": "pending",
+        "priority": "medium"
+      },
+      "8": {
+        "id": "8",
+        "content": "Implement subscription and monetization system",
+        "details": "1. Set up Stripe subscription plans with usage quotas\n2. Implement workspace-based billing\n3. Add usage tracking and quota enforcement\n4. Create billing dashboard and invoice management\n5. Implement trial periods and plan upgrades\n6. Add cost estimation for workflow runs",
+        "status": "pending",
+        "priority": "medium"
+      },
+      "9": {
+        "id": "9",
+        "content": "Set up deployment and infrastructure",
+        "details": "1. Configure production databases (PostgreSQL, Redis)\n2. Set up cloud storage (S3/R2) and CDN\n3. Implement container orchestration with Docker\n4. Set up CI/CD pipelines for automated deployment\n5. Configure monitoring and logging systems\n6. Set up backup and disaster recovery\n7. Implement security hardening and SSL certificates",
+        "status": "pending",
+        "priority": "low"
+      },
+      "10": {
+        "id": "10",
+        "content": "Testing and quality assurance",
+        "details": "1. Write unit tests for backend services\n2. Create integration tests for API endpoints\n3. Implement end-to-end tests for critical workflows\n4. Test mobile app on iOS and Android devices\n5. Perform security testing and vulnerability assessment\n6. Load testing for workflow execution at scale\n7. User acceptance testing with target customers",
+        "status": "pending",
+        "priority": "low"
+      }
+    }
+  }
+}
