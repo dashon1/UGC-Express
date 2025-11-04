@@ -129,7 +129,10 @@ Deno.serve(async (req) => {
                         aiKey: minimaxAIKey,
                         imageKey: minimaxImageKey,
                         videoKey: minimaxVideoKey
-                    }
+                    },
+                    workflowId,
+                    supabaseUrl,
+                    serviceRoleKey
                 );
                 
                 totalCost += stepResult.cost;
@@ -247,7 +250,7 @@ Deno.serve(async (req) => {
     }
 });
 
-async function executeStep(step: any, inputData: any, apiKeys: any) {
+async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?: string, supabaseUrl?: string, serviceRoleKey?: string) {
     const stepType = step.type;
     let output = {};
     let cost = 0;
@@ -257,8 +260,8 @@ async function executeStep(step: any, inputData: any, apiKeys: any) {
         switch (stepType) {
             case 'ai_agent':
                 if (apiKeys.aiKey) {
-                    // PRODUCTION: Real MiniMax AI API call
-                    output = await callMinimaxAI(step, inputData, apiKeys.aiKey);
+                    // PRODUCTION: Real MiniMax AI API call with memory support
+                    output = await callMinimaxAI(step, inputData, apiKeys.aiKey, workflowId, supabaseUrl, serviceRoleKey);
                     cost = 0.05;
                 } else {
                     // SIMULATION: Mock response
@@ -363,9 +366,127 @@ async function executeStep(step: any, inputData: any, apiKeys: any) {
     return { output, cost };
 }
 
+// Memory management functions
+async function getMemory(workflowId: string, memoryKey: string, supabaseUrl: string, serviceRoleKey: string) {
+    try {
+        const response = await fetch(
+            `${supabaseUrl}/rest/v1/workflow_memories?workflow_id=eq.${workflowId}&memory_key=eq.${memoryKey}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${serviceRoleKey}`,
+                    'apikey': serviceRoleKey,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+
+        if (!response.ok) return null;
+
+        const memories = await response.json();
+        if (memories.length === 0) return null;
+
+        const memory = memories[0];
+
+        // Check if expired
+        if (memory.expires_at) {
+            const expiresAt = new Date(memory.expires_at).getTime();
+            if (expiresAt < Date.now()) {
+                // Memory expired, delete it
+                await fetch(`${supabaseUrl}/rest/v1/workflow_memories?id=eq.${memory.id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${serviceRoleKey}`,
+                        'apikey': serviceRoleKey
+                    }
+                });
+                return null;
+            }
+        }
+
+        return memory.memory_data;
+    } catch (error) {
+        console.error('Error getting memory:', error);
+        return null;
+    }
+}
+
+async function setMemory(workflowId: string, memoryKey: string, memoryData: any, context: string, expiresInHours: number, supabaseUrl: string, serviceRoleKey: string) {
+    try {
+        const expiresAt = expiresInHours ? new Date(Date.now() + expiresInHours * 60 * 60 * 1000).toISOString() : null;
+
+        // Check if memory exists
+        const existingResponse = await fetch(
+            `${supabaseUrl}/rest/v1/workflow_memories?workflow_id=eq.${workflowId}&memory_key=eq.${memoryKey}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${serviceRoleKey}`,
+                    'apikey': serviceRoleKey,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+
+        const existing = await existingResponse.json();
+
+        if (existing.length > 0) {
+            // Update existing memory
+            await fetch(`${supabaseUrl}/rest/v1/workflow_memories?id=eq.${existing[0].id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': `Bearer ${serviceRoleKey}`,
+                    'apikey': serviceRoleKey,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    memory_data: memoryData,
+                    context,
+                    expires_at: expiresAt,
+                    updated_at: new Date().toISOString()
+                })
+            });
+        } else {
+            // Create new memory
+            await fetch(`${supabaseUrl}/rest/v1/workflow_memories`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${serviceRoleKey}`,
+                    'apikey': serviceRoleKey,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    workflow_id: workflowId,
+                    memory_key: memoryKey,
+                    memory_data: memoryData,
+                    context,
+                    expires_at: expiresAt
+                })
+            });
+        }
+    } catch (error) {
+        console.error('Error setting memory:', error);
+    }
+}
+
 // Real MiniMax AI integration functions
-async function callMinimaxAI(step: any, inputData: any, apiKey: string) {
+async function callMinimaxAI(step: any, inputData: any, apiKey: string, workflowId?: string, supabaseUrl?: string, serviceRoleKey?: string) {
     const endpoint = Deno.env.get('MINIMAX_AI_ENDPOINT') || 'https://api.minimax.com/v1/ai/chat';
+    
+    // If memory is enabled, load previous context
+    let memoryContext = null;
+    if (step.config?.memory && workflowId && supabaseUrl && serviceRoleKey) {
+        memoryContext = await getMemory(workflowId, `${step.id}_context`, supabaseUrl, serviceRoleKey);
+    }
+
+    // Build messages with memory context
+    const messages = [
+        { role: 'system', content: `You are ${step.name}. ${step.description || ''}` }
+    ];
+
+    if (memoryContext) {
+        messages.push({ role: 'assistant', content: `Previous context: ${JSON.stringify(memoryContext)}` });
+    }
+
+    messages.push({ role: 'user', content: JSON.stringify(inputData) });
     
     const response = await fetch(endpoint, {
         method: 'POST',
@@ -375,10 +496,7 @@ async function callMinimaxAI(step: any, inputData: any, apiKey: string) {
         },
         body: JSON.stringify({
             model: step.config?.model || 'minimax-ai',
-            messages: [
-                { role: 'system', content: `You are ${step.name}. ${step.description || ''}` },
-                { role: 'user', content: JSON.stringify(inputData) }
-            ],
+            messages,
             tools: step.config?.tools || [],
             memory: step.config?.memory || false
         })
@@ -389,11 +507,31 @@ async function callMinimaxAI(step: any, inputData: any, apiKey: string) {
     }
 
     const result = await response.json();
+    const aiResponse = result.choices?.[0]?.message?.content || result.output;
+
+    // If memory is enabled, store the new context
+    if (step.config?.memory && workflowId && supabaseUrl && serviceRoleKey) {
+        await setMemory(
+            workflowId,
+            `${step.id}_context`,
+            {
+                input: inputData,
+                output: aiResponse,
+                timestamp: new Date().toISOString()
+            },
+            `Conversation context for ${step.name}`,
+            24, // Expires in 24 hours
+            supabaseUrl,
+            serviceRoleKey
+        );
+    }
+
     return {
-        result: result.choices?.[0]?.message?.content || result.output,
+        result: aiResponse,
         model: result.model,
         usage: result.usage,
         mode: 'production',
+        memory_enabled: step.config?.memory || false,
         timestamp: new Date().toISOString()
     };
 }

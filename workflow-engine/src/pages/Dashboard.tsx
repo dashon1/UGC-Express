@@ -13,10 +13,14 @@ import {
   Image,
   Video,
   Bot,
-  HelpCircle
+  HelpCircle,
+  Lightbulb,
+  BarChart3
 } from 'lucide-react'
 import { useOnboarding } from '../hooks/useOnboarding'
 import InteractiveOnboarding from '../components/onboarding/InteractiveOnboarding'
+import { AIAssistant } from '../components/AIAssistant'
+import { WorkflowAnalytics } from '../components/WorkflowAnalytics'
 
 interface DashboardProps {
   user: User
@@ -28,6 +32,8 @@ export default function Dashboard({ user }: DashboardProps) {
   const [templates, setTemplates] = useState<Workflow[]>([])
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({ total: 0, executions: 0, cost: 0 })
+  const [activeTab, setActiveTab] = useState<'workflows' | 'ai-insights' | 'analytics'>('workflows')
+  const [selectedWorkflowForAnalytics, setSelectedWorkflowForAnalytics] = useState<Workflow | null>(null)
   const { loadOnboardingState, startOnboarding } = useOnboarding()
 
   useEffect(() => {
@@ -128,6 +134,32 @@ export default function Dashboard({ user }: DashboardProps) {
     }
   }
 
+  const handleApplySuggestion = async (suggestion: any) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('workflow-management', {
+        body: {
+          action: 'create',
+          userId: user.id,
+          workflow: {
+            name: suggestion.workflow.name,
+            description: suggestion.workflow.description,
+            workflow_schema: { steps: suggestion.workflow.steps },
+            is_template: false
+          }
+        }
+      })
+
+      if (error) throw error
+      
+      if (data?.data && data.data[0]) {
+        navigate(`/builder/${data.data[0].id}`)
+      }
+    } catch (err) {
+      console.error('Error applying suggestion:', err)
+      alert('Failed to create workflow from suggestion')
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-900">
@@ -173,6 +205,64 @@ export default function Dashboard({ user }: DashboardProps) {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Tab Navigation */}
+        <div className="mb-8 border-b border-gray-700">
+          <div className="flex gap-6">
+            <button
+              onClick={() => setActiveTab('workflows')}
+              className={`pb-4 px-2 font-medium transition-colors relative ${
+                activeTab === 'workflows'
+                  ? 'text-purple-400'
+                  : 'text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <WorkflowIcon className="w-5 h-5" />
+                <span>Workflows</span>
+              </div>
+              {activeTab === 'workflows' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-400" />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('ai-insights')}
+              className={`pb-4 px-2 font-medium transition-colors relative ${
+                activeTab === 'ai-insights'
+                  ? 'text-purple-400'
+                  : 'text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Lightbulb className="w-5 h-5" />
+                <span>AI Insights</span>
+                <span className="bg-purple-500/20 text-purple-400 text-xs px-2 py-0.5 rounded-full">New</span>
+              </div>
+              {activeTab === 'ai-insights' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-400" />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('analytics')}
+              className={`pb-4 px-2 font-medium transition-colors relative ${
+                activeTab === 'analytics'
+                  ? 'text-purple-400'
+                  : 'text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5" />
+                <span>Analytics</span>
+              </div>
+              {activeTab === 'analytics' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-400" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === 'workflows' && (
+          <>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-gray-800 rounded-xl p-6 border border-gray-700" data-onboarding="stats-workflows">
             <div className="flex items-center justify-between">
@@ -287,6 +377,16 @@ export default function Dashboard({ user }: DashboardProps) {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedWorkflowForAnalytics(workflow)
+                          setActiveTab('analytics')
+                        }}
+                        className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition flex items-center gap-2"
+                      >
+                        <BarChart3 className="w-4 h-4" />
+                        Analytics
+                      </button>
                       <Link
                         to={`/builder/${workflow.id}`}
                         className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition"
@@ -308,6 +408,80 @@ export default function Dashboard({ user }: DashboardProps) {
             </div>
           )}
         </div>
+          </>
+        )}
+
+        {/* AI Insights Tab */}
+        {activeTab === 'ai-insights' && (
+          <div>
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-white mb-2">AI-Powered Workflow Suggestions</h2>
+              <p className="text-gray-400">Get intelligent workflow recommendations based on your industry and goals</p>
+            </div>
+            <AIAssistant userId={user.id} onApplySuggestion={handleApplySuggestion} />
+          </div>
+        )}
+
+        {/* Analytics Tab */}
+        {activeTab === 'analytics' && (
+          <div>
+            {selectedWorkflowForAnalytics ? (
+              <>
+                <div className="mb-6 flex items-center justify-between">
+                  <button
+                    onClick={() => setSelectedWorkflowForAnalytics(null)}
+                    className="text-purple-400 hover:text-purple-300 transition"
+                  >
+                    ← Back to workflow selection
+                  </button>
+                </div>
+                <WorkflowAnalytics 
+                  workflowId={selectedWorkflowForAnalytics.id}
+                  workflowName={selectedWorkflowForAnalytics.name}
+                />
+              </>
+            ) : (
+              <div>
+                <div className="mb-6">
+                  <h2 className="text-2xl font-bold text-white mb-2">Workflow Analytics</h2>
+                  <p className="text-gray-400">Select a workflow to view detailed performance analytics and AI-powered insights</p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {workflows.map((workflow) => (
+                    <button
+                      key={workflow.id}
+                      onClick={() => setSelectedWorkflowForAnalytics(workflow)}
+                      className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-purple-500 transition text-left"
+                    >
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="bg-purple-600/20 p-3 rounded-lg">
+                          <BarChart3 className="w-6 h-6 text-purple-400" />
+                        </div>
+                      </div>
+                      <h3 className="text-lg font-semibold text-white mb-2">{workflow.name}</h3>
+                      <p className="text-gray-400 text-sm mb-3">{workflow.description}</p>
+                      <div className="text-purple-400 text-sm font-medium">View Analytics →</div>
+                    </button>
+                  ))}
+                  {workflows.length === 0 && (
+                    <div className="col-span-full bg-gray-800 rounded-xl p-12 border border-gray-700 text-center">
+                      <BarChart3 className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+                      <h3 className="text-xl font-semibold text-white mb-2">No workflows to analyze</h3>
+                      <p className="text-gray-400 mb-6">Create workflows to view analytics</p>
+                      <button
+                        onClick={() => setActiveTab('workflows')}
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition"
+                      >
+                        <Plus className="w-5 h-5" />
+                        Go to Workflows
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

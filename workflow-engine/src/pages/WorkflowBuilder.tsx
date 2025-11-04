@@ -14,7 +14,9 @@ import ReactFlow, {
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { supabase, Workflow, WorkflowStep } from '../lib/supabase'
-import { ArrowLeft, Save, Play, Bot, Image, Video, Sparkles, Camera } from 'lucide-react'
+import { ArrowLeft, Save, Play, Bot, Image, Video, Sparkles, Camera, Settings } from 'lucide-react'
+import { BuilderAssistant } from '../components/BuilderAssistant'
+import { StepConfigModal } from '../components/StepConfigModal'
 
 interface WorkflowBuilderProps {
   user: User
@@ -37,6 +39,8 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
   const [saving, setSaving] = useState(false)
   const [nodes, setNodes, onNodesChange] = useNodesState([])
   const [edges, setEdges, onEdgesChange] = useEdgesState([])
+  const [selectedStep, setSelectedStep] = useState<any>(null)
+  const [stepConfigs, setStepConfigs] = useState<Map<string, any>>(new Map())
 
   useEffect(() => {
     if (id) {
@@ -59,18 +63,20 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
       setName(data.name)
       setDescription(data.description)
 
+      // Load step configurations
+      const configs = new Map()
+      data.workflow_schema.steps.forEach((step: WorkflowStep) => {
+        configs.set(step.id, step.config || {})
+      })
+      setStepConfigs(configs)
+
       // Convert workflow steps to nodes
       const flowNodes: Node[] = data.workflow_schema.steps.map((step: WorkflowStep, index: number) => ({
         id: step.id,
         type: 'default',
         position: { x: 250, y: index * 150 },
         data: {
-          label: (
-            <div className="px-4 py-2">
-              <div className="font-semibold">{step.name}</div>
-              <div className="text-xs text-gray-500">{step.type}</div>
-            </div>
-          ),
+          label: createNodeLabel(step.name, step.type, step.id),
         },
       }))
 
@@ -90,6 +96,66 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
     }
   }
 
+  const createNodeLabel = (stepName: string, stepType: string, stepId: string) => {
+    const nodeTypeInfo = nodeTypes.find(t => t.type === stepType)
+    const Icon = nodeTypeInfo?.icon || Sparkles
+
+    return (
+      <div className="px-4 py-2 min-w-[200px]">
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <Icon className="w-4 h-4" />
+            <div className="font-semibold">{stepName}</div>
+          </div>
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              openStepConfig(stepId, stepName, stepType)
+            }}
+            className="text-gray-400 hover:text-white transition"
+            title="Configure step"
+          >
+            <Settings className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="text-xs text-gray-500">{stepType}</div>
+      </div>
+    )
+  }
+
+  const openStepConfig = (stepId: string, stepName: string, stepType: string) => {
+    setSelectedStep({
+      id: stepId,
+      name: stepName,
+      type: stepType,
+      config: stepConfigs.get(stepId) || {}
+    })
+  }
+
+  const handleSaveStepConfig = (config: any) => {
+    if (selectedStep) {
+      const newConfigs = new Map(stepConfigs)
+      newConfigs.set(selectedStep.id, config)
+      setStepConfigs(newConfigs)
+
+      // Update node label if name changed
+      if (config.name && config.name !== selectedStep.name) {
+        setNodes((nds) =>
+          nds.map((node) =>
+            node.id === selectedStep.id
+              ? {
+                  ...node,
+                  data: {
+                    label: createNodeLabel(config.name, selectedStep.type, selectedStep.id)
+                  }
+                }
+              : node
+          )
+        )
+      }
+    }
+  }
+
   const onConnect = useCallback(
     (params: Connection) => setEdges((eds) => addEdge(params, eds)),
     [setEdges]
@@ -99,21 +165,24 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
     const nodeType = nodeTypes.find(t => t.type === type)
     if (!nodeType) return
 
+    const stepId = `step_${Date.now()}`
+    const stepName = nodeType.label
+
     const newNode: Node = {
-      id: `step_${Date.now()}`,
+      id: stepId,
       type: 'default',
       position: { x: 250, y: nodes.length * 150 },
       data: {
-        label: (
-          <div className="px-4 py-2">
-            <div className="font-semibold">{nodeType.label}</div>
-            <div className="text-xs text-gray-500">{type}</div>
-          </div>
-        ),
+        label: createNodeLabel(stepName, type, stepId),
       },
     }
 
     setNodes((nds) => [...nds, newNode])
+
+    // Initialize empty config
+    const newConfigs = new Map(stepConfigs)
+    newConfigs.set(stepId, {})
+    setStepConfigs(newConfigs)
 
     // Auto-connect to previous node
     if (nodes.length > 0) {
@@ -130,17 +199,25 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
     }
   }
 
+  const addSuggestedStep = (suggestion: any) => {
+    addNode(suggestion.type)
+  }
+
   const saveWorkflow = async () => {
     setSaving(true)
     try {
       // Convert nodes to workflow steps
-      const steps: WorkflowStep[] = nodes.map((node, index) => {
-        const typeLabel = node.data.label.props.children[1].props.children
+      const steps: WorkflowStep[] = nodes.map((node) => {
+        const labelElement = node.data.label
+        const stepName = labelElement.props.children[0].props.children[0].props.children[1].props.children
+        const stepType = labelElement.props.children[1].props.children
+        const config = stepConfigs.get(node.id) || {}
+
         return {
           id: node.id,
-          name: node.data.label.props.children[0].props.children,
-          type: typeLabel as any,
-          config: {},
+          name: config.name || stepName,
+          type: stepType as any,
+          config,
         }
       })
 
@@ -203,6 +280,22 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
     navigate('/executions', { state: { workflowId: id } })
   }
 
+  // Get current workflow for assistant
+  const currentWorkflow = {
+    name,
+    steps: nodes.map((node) => {
+      const labelElement = node.data.label
+      const stepName = labelElement.props.children[0].props.children[0].props.children[1].props.children
+      const stepType = labelElement.props.children[1].props.children
+      return {
+        id: node.id,
+        name: stepName,
+        type: stepType,
+        config: stepConfigs.get(node.id) || {}
+      }
+    })
+  }
+
   return (
     <div className="h-screen bg-gray-900 flex flex-col">
       <nav className="bg-gray-800 border-b border-gray-700 px-4 py-3">
@@ -249,6 +342,7 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
       </nav>
 
       <div className="flex flex-1 overflow-hidden">
+        {/* Left Sidebar - Step Types */}
         <div className="w-64 bg-gray-800 border-r border-gray-700 p-4 overflow-y-auto">
           <h3 className="text-white font-semibold mb-4">Add Steps</h3>
           <div className="space-y-2">
@@ -279,6 +373,7 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
           </div>
         </div>
 
+        {/* Center - ReactFlow Canvas */}
         <div className="flex-1 bg-gray-900">
           <ReactFlow
             nodes={nodes}
@@ -293,7 +388,22 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
             <Controls className="bg-gray-800 border border-gray-700" />
           </ReactFlow>
         </div>
+
+        {/* Right Sidebar - AI Assistant */}
+        <BuilderAssistant
+          currentWorkflow={currentWorkflow}
+          onAddSuggestion={addSuggestedStep}
+        />
       </div>
+
+      {/* Step Configuration Modal */}
+      {selectedStep && (
+        <StepConfigModal
+          step={selectedStep}
+          onSave={handleSaveStepConfig}
+          onClose={() => setSelectedStep(null)}
+        />
+      )}
     </div>
   )
 }
