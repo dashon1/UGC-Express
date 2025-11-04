@@ -17,9 +17,9 @@
       },
       "3": {
         "id": "3",
-        "content": "Build native MiniMax AI workflow engine",
-        "details": "1. Create native workflow definition format (replacing n8n JSON)\n2. Implement MiniMax AI-powered workflow executor\n3. Build DAG visualization for native workflows\n4. Create visual workflow editor for drag-and-drop automation building\n5. Implement execution engine using MiniMax AI capabilities\n6. Add support for the 4 workflow types: Marketing Agent, Influencer Ad Creative, Photo Shoot, UGC Video using native MiniMax AI",
-        "status": "pending",
+        "content": "Build MiniMax AI workflow engine prototype",
+        "details": "**PRIORITY PROTOTYPE** - Build working demo to validate concept:\n1. Create basic workflow definition format for MiniMax AI\n2. Implement simple visual workflow builder (drag-and-drop)\n3. Build workflow execution engine using native MiniMax AI\n4. Add DAG visualization component\n5. Create demo workflows: Marketing Agent, Ad Creative Generator\n6. Include cost tracking and execution monitoring\n7. Deploy prototype for user testing and feedback",
+        "status": "in_progress",
         "priority": "high"
       },
       "4": {
