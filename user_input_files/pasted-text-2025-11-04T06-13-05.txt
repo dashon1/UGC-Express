@@ -1,0 +1,456 @@
+Generate a comprehensive apps based on the following requirements:
+app_type: Both Mobile & Web (Cross-platform)
+core_features:  turn the shown workflow into a cross‑platform app and the concrete scaffolding to start building today.
+
+Part 1 — Make the workflow into an app
+
+Productization of the n8n graph
+Frontend (Web React + Mobile Flutter): “Escape” editor, workflow preview (DAG), Prompt/Cost/QA tabs, Run dashboard, and Exports.
+Backend (TypeScript): ingestion, escape engine, agent router (AI choice + ultra thinking), blueprint generator (n8n JSON), cost service, exports, and integrations (Google Sheets, Cloudinary, KAI/Fal/File.ai, n8n).
+Automation: keep the heavy image/video generation inside n8n or KAI/Fal; app triggers, tracks, and reviews runs (human-in-the-loop).
+Data: Postgres for projects/runs; S3/R2 for blobs; Redis for queues; credentials in KMS.
+Monetization: Stripe subscriptions + usage quotas per workspace.
+Part 2 — Monorepo bootstrap script Use this to scaffold server (TypeScript), web (React), and mobile (Flutter). Run from an empty folder.
+
+Copy#!/usr/bin/env bash
+set -euo pipefail
+
+APP=escape-studio
+mkdir -p $APP && cd $APP
+git init
+
+# pnpm workspace for TS packages
+npm i -g pnpm
+
+cat > package.json <<'JSON'
+{
+  "name": "escape-studio",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev:web": "pnpm --filter @apps/web dev",
+    "dev:server": "pnpm --filter @apps/server dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test"
+  }
+}
+JSON
+
+mkdir -p packages/shared src tmp apps packages
+
+# Shared types
+mkdir -p packages/shared/src
+cat > packages/shared/package.json <<'JSON'
+{ "name": "@shared/types", "version": "0.0.1", "type": "module", "main": "dist/index.js",
+  "types": "dist/index.d.ts", "scripts": {"build":"tsc -p tsconfig.json"},
+  "dependencies": {} }
+JSON
+cat > packages/shared/tsconfig.json <<'JSON'
+{ "compilerOptions": { "declaration": true, "module": "ESNext", "target": "ES2020",
+  "outDir": "dist", "strict": true, "moduleResolution": "Bundler" },
+  "include": ["src"] }
+JSON
+cat > packages/shared/src/schemas.ts <<'TS'
+export type AgentProvider = "openai" | "anthropic" | "google" | "local";
+export interface EscapeRequest { sourceId: string; templateId?: string; ultra?: boolean; verify?: boolean; }
+export interface EscapeSummary {
+  id: string; sections: Record<string,string>;
+  components: string[]; costs?: {image:number; clip:number; run:number};
+}
+export interface Blueprint { id: string; kind: "n8n"; json: any; }
+export interface Run { id: string; status: "queued"|"running"|"succeeded"|"failed"; cost?: number; }
+TS
+
+pnpm -w add -D typescript
+
+# Server (Fastify)
+mkdir -p apps/server/src
+cat > apps/server/package.json <<'JSON'
+{
+  "name": "@apps/server",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "^4.28.1",
+    "@fastify/cors": "^10.0.0",
+    "@fastify/formbody": "^7.4.0",
+    "@fastify/static": "^7.0.2",
+    "zod": "^3.23.8",
+    "node-fetch": "^3.3.2",
+    "dotenv": "^16.4.5",
+    "pg": "^8.12.0",
+    "ioredis": "^5.4.1",
+    "stripe": "^16.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5",
+    "@types/node": "^22.7.5"
+  }
+}
+JSON
+
+cat > apps/server/tsconfig.json <<'JSON'
+{ "compilerOptions": { "module": "ESNext", "target": "ES2020", "moduleResolution": "Bundler",
+  "outDir": "dist", "strict": true, "esModuleInterop": true, "skipLibCheck": true },
+  "include": ["src"] }
+JSON
+
+cat > apps/server/src/env.ts <<'TS'
+import * as dotenv from "dotenv"; dotenv.config();
+export const env = {
+  PORT: Number(process.env.PORT ?? "8787"),
+  DATABASE_URL: process.env.DATABASE_URL ?? "",
+  REDIS_URL: process.env.REDIS_URL ?? "",
+  N8N_BASE_URL: process.env.N8N_BASE_URL ?? "",
+  N8N_API_KEY: process.env.N8N_API_KEY ?? "",
+  SHEETS_SERVICE_ACCOUNT_JSON: process.env.SHEETS_SERVICE_ACCOUNT_JSON ?? "",
+  CLOUDINARY_URL: process.env.CLOUDINARY_URL ?? "",
+  KAI_API_KEY: process.env.KAI_API_KEY ?? "",
+  FAL_API_KEY: process.env.FAL_API_KEY ?? "",
+  FILEAI_API_KEY: process.env.FILEAI_API_KEY ?? "",
+  TAVILY_API_KEY: process.env.TAVILY_API_KEY ?? "",
+  PROVIDER_DEFAULT: (process.env.PROVIDER_DEFAULT ?? "openai") as "openai"|"anthropic"|"google"|"local",
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? "",
+  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "",
+  GOOGLE_API_KEY: process.env.GOOGLE_API_KEY ?? "",
+  STRIPE_KEY: process.env.STRIPE_KEY ?? ""
+};
+TS
+
+cat > apps/server/src/agent.ts <<'TS'
+import { env } from "./env.js";
+type Provider = "openai"|"anthropic"|"google"|"local";
+
+export async function runLLM(opts: {provider?:Provider; system?:string; prompt:string; json?:boolean}) {
+  const p = (opts.provider ?? env.PROVIDER_DEFAULT) as Provider;
+  const prompt = opts.system ? `${opts.system}\n\n${opts.prompt}` : opts.prompt;
+
+  if (p === "openai") {
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type":"application/json", "Authorization":`Bearer ${env.OPENAI_API_KEY}` },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [{role:"system", content: opts.system ?? ""}, {role:"user", content: prompt}],
+        response_format: opts.json ? {type:"json_object"} : undefined
+      })
+    });
+    const j = await r.json(); return j.choices?.[0]?.message?.content ?? "";
+  }
+  // Stubs for other providers (wire similarly)
+  return `[[stubbed-${p}-response]]`;
+}
+TS
+
+cat > apps/server/src/escape.ts <<'TS'
+import type { EscapeRequest, EscapeSummary, Blueprint } from "@shared/types";
+import { runLLM } from "./agent.js";
+
+export async function escapeTranscript(req: EscapeRequest, text: string): Promise<EscapeSummary> {
+  const sys = "You are Escape Engine. Produce concise, structured blueprint sections.";
+  const prompt = `Summarize the workflow into sections:
+- Overview
+- Components (models, orchestrator, data sources)
+- Inputs and Outputs
+- Step-by-step
+- Human-in-the-loop
+- Costs
+- Risks
+- Variants
+Text:
+${text}`;
+  const content = await runLLM({prompt, system: sys});
+  return { id: crypto.randomUUID(), sections: {Blueprint: content}, components: ["Sheets","n8n","KAI","ImageModels","VideoModels"] };
+}
+
+export async function generateN8nBlueprint(summary: EscapeSummary): Promise<Blueprint> {
+  // Minimal JSON skeleton; users plug their credentials/IDs
+  const json = {
+    name: "UGC Creator (escaped)",
+    nodes: [
+      { id: "get_sheet_inputs", type: "n8n-nodes-base.googleSheets", parameters: { operation:"read", sheetId:"${SHEET_ID}", range:"Inputs!A:Z" } },
+      { id: "analyze_image", type: "n8n-nodes-base.openAi", parameters: { action:"vision", inputPropertyName:"imageUrl" } },
+      { id: "generate_prompts", type: "n8n-nodes-base.openAi", parameters: { action:"chat", systemMessage:"Generate image + per-scene video prompts" } },
+      { id: "store_prompts", type: "n8n-nodes-base.googleSheets", parameters: { operation:"append", range:"Prompts!A:Z" } },
+      { id: "switch_model", type: "n8n-nodes-base.switch", parameters: { propertyName:"model" } },
+      { id: "seedream", type: "n8n-nodes-base.httpRequest", parameters: { url:"https://api.kai.run/seedream", method:"POST" } },
+      { id: "nanobanana", type: "n8n-nodes-base.httpRequest", parameters: { url:"https://api.kai.run/nanobanana", method:"POST" } },
+      { id: "chatgpt_image", type: "n8n-nodes-base.httpRequest", parameters: { url:"https://api.openai.com/v1/images", method:"POST" } },
+      { id: "store_image", type: "n8n-nodes-base.googleSheets", parameters: { operation:"update", range:"Images!A:Z" } },
+      { id: "video_tree_fast", type: "n8n-nodes-base.httpRequest", parameters: { url:"https://api.kai.run/video-tree-fast", method:"POST" } },
+      { id: "store_videos", type: "n8n-nodes-base.googleSheets", parameters: { operation:"append", range:"Videos!A:Z" } },
+      { id: "combine_clips", type: "n8n-nodes-base.httpRequest", parameters: { url:"https://api.file.ai/combine", method:"POST" } },
+      { id: "final_video", type: "n8n-nodes-base.googleSheets", parameters: { operation:"update", range:"Outputs!A:Z" } }
+    ],
+    connections: {
+      get_sheet_inputs: { main: [{ node: "analyze_image" }, { node: "generate_prompts" }] },
+      analyze_image: { main: [{ node: "generate_prompts" }] },
+      generate_prompts: { main: [{ node: "store_prompts" }, { node: "switch_model" }] },
+      switch_model: { seedream: [{ node:"seedream" }], nanobanana:[{node:"nanobanana"}], chatgpt:[{node:"chatgpt_image"}] },
+      seedream: { main: [{ node: "store_image" }] },
+      nanobanana: { main: [{ node: "store_image" }] },
+      chatgpt_image: { main: [{ node: "store_image" }] },
+      store_image: { main: [{ node: "video_tree_fast" }] },
+      video_tree_fast: { main: [{ node: "store_videos" }, { node: "combine_clips" }] },
+      combine_clips: { main: [{ node: "final_video" }] }
+    }
+  };
+  return { id: crypto.randomUUID(), kind: "n8n", json };
+}
+TS
+
+cat > apps/server/src/index.ts <<'TS'
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import form from "@fastify/formbody";
+import { env } from "./env.js";
+import { escapeTranscript, generateN8nBlueprint } from "./escape.js";
+import type { EscapeRequest } from "@shared/types";
+
+const app = Fastify({ logger: true });
+await app.register(cors);
+await app.register(form);
+
+app.get("/health", async () => ({ ok: true }));
+
+app.post("/ingest", async (req, rep) => {
+  const body = await req.body as any;
+  return { sourceId: crypto.randomUUID(), echo: body?.source ?? null };
+});
+
+app.post("/escape", async (req, rep) => {
+  const body = await req.body as any as EscapeRequest & { text: string };
+  const summary = await escapeTranscript(body, body.text);
+  return summary;
+});
+
+app.post("/blueprints", async (req, rep) => {
+  const body = await req.body as any;
+  const blueprint = await generateN8nBlueprint(body.summary);
+  return blueprint;
+});
+
+app.listen({ port: env.PORT, host: "0.0.0.0" }).then(() => {
+  console.log(`Server listening on ${env.PORT}`);
+});
+TS
+Part 3 — Web app (React + TypeScript, Vite)
+
+Copypnpm create vite@latest apps/web --template react-ts
+cd apps/web && pnpm i @tanstack/react-query zod axios reactflow && cd ../..
+Key components:
+
+apps/web/src/App.tsx
+
+Copyimport { useState } from "react";
+import axios from "axios";
+
+export default function App() {
+  const [text, setText] = useState("");
+  const [summary, setSummary] = useState<any>(null);
+  const [blueprint, setBlueprint] = useState<any>(null);
+
+  async function runEscape() {
+    const { data } = await axios.post("/api/escape", { text, ultra: true, verify: true });
+    setSummary(data);
+  }
+  async function buildBlueprint() {
+    const { data } = await axios.post("/api/blueprints", { summary });
+    setBlueprint(data);
+  }
+
+  return (
+    <div style={{ padding: 24 }}>
+      <h2>Escape Studio</h2>
+      <textarea value={text} onChange={e => setText(e.target.value)} rows={12} style={{width:"100%"}} placeholder="Paste transcript..." />
+      <div style={{ marginTop: 12 }}>
+        <button onClick={runEscape}>Escape</button>
+        <button onClick={buildBlueprint} disabled={!summary} style={{marginLeft:8}}>Gen n8n Blueprint</button>
+      </div>
+      <pre>{summary ? JSON.stringify(summary, null, 2) : null}</pre>
+      <pre>{blueprint ? JSON.stringify(blueprint.json, null, 2) : null}</pre>
+    </div>
+  );
+}
+Proxy dev requests to the server: apps/web/vite.config.ts (add)
+
+Copyserver: { proxy: { "/api": { target: "http://localhost:8787", changeOrigin: true, rewrite: p => p.replace(/^\/api/,"") } } }
+Part 4 — Mobile app (Flutter skeleton)
+
+Copyflutter create apps_mobile
+lib/main.dart
+
+Copyimport 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+void main() => runApp(const EscapeMobile());
+
+class EscapeMobile extends StatelessWidget {
+  const EscapeMobile({super.key});
+  @override Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Escape Studio')),
+        body: const EscapeScreen(),
+      ));
+  }
+}
+
+class EscapeScreen extends StatefulWidget { const EscapeScreen({super.key}); @override State<EscapeScreen> createState()=>_EscapeScreenState(); }
+class _EscapeScreenState extends State<EscapeScreen> {
+  final controller = TextEditingController();
+  String summary = "";
+  Future<void> runEscape() async {
+    final res = await http.post(Uri.parse("http://localhost:8787/escape"),
+      headers: {"Content-Type":"application/json"},
+      body: '{"text": "${Uri.encodeComponent(controller.text)}", "ultra": true}');
+    setState(()=> summary = res.body);
+  }
+  @override Widget build(BuildContext ctx){
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(children: [
+        TextField(controller: controller, maxLines: 8, decoration: const InputDecoration(hintText:"Paste transcript...")),
+        const SizedBox(height: 12),
+        ElevatedButton(onPressed: runEscape, child: const Text("Escape")),
+        const SizedBox(height: 12),
+        Expanded(child: SingleChildScrollView(child: Text(summary)))
+      ]));
+  }
+}
+Part 5 — Google Sheets schema (CSV you can import) Inputs.csv
+
+status,model,aspect_ratio,scene_count,character,setting,voice,script,image_ref,notes
+create,seedream,9:16,3,"young parent","kitchen daylight","casual female","Short hook + problem + benefit + CTA",https://res.cloudinary.com/demo/...,"optional"
+Prompts.csv
+
+row_id,scene,image_prompt,video_prompt
+1,0,"photo of {{product}} ...",""
+1,1,"","pan-in, VO: {{line1}}, on-screen: {{text1}}"
+1,2,"","cut to mid-shot ..."
+Images.csv
+
+row_id,model,image_url,approved_by,approved_at
+1,seedream,https://...,reviewer,2025-01-01T12:00Z
+Videos.csv
+
+row_id,scene,clip_url,duration_s
+1,1,https://...,8
+1,2,https://...,8
+1,3,https://...,8
+Outputs.csv
+
+row_id,final_url,cost_usd,status
+1,https://...,0.99,done
+Part 6 — Prompt pack templates Image prompt
+
+Create a realistic UGC still frame of {{character}} in {{setting}} featuring {{product}}.
+Style: handheld smartphone, natural lighting, shallow depth of field.
+Lens/lighting: {{lens}}, {{lighting}}. Aspect ratio {{aspect_ratio}}.
+Brand guardrails: keep logo legible, colorway {{colors}}, no deformations.
+Video scene prompt
+
+Scene {{i}} (8s). Motion: {{motion}}. Camera: {{camera}}.
+Voiceover: "{{vo_line}}". On-screen text: "{{text}}".
+Keep {{character}} and {{product}} consistent with scene 0 still frame.
+Image analysis (when image_ref provided)
+
+Extract attributes: character age/gender-neutral tags, hair, outfit, background, product color/size/logo position, lighting. Return JSON only.
+Part 7 — Cost calculator (TypeScript)
+
+Copyexport function estimateCost(params: { scenes: number; imageModel: "seedream"|"nanobanana"|"chatgpt"; imageCost?: number; clipCost?: number; retries?: number; }) {
+  const image = params.imageCost ?? 0.03;
+  const clip = params.clipCost ?? 0.30;
+  const retries = params.retries ?? 0.15; // 15% retry buffer
+  const run = image + params.scenes * clip;
+  return { perImage: image, perClip: clip, run: +(run * (1 + retries)).toFixed(2) };
+}
+Part 8 — n8n node graph (readable outline)
+
+Get Sheet Inputs → Analyze Image (optional) → Generate Prompts → Store Prompts (HITL)
+Switch by model → Seedream or Nanobanana or ChatGPT Image → Store Image (HITL)
+For each scene → Video Tree Fast → Store Videos
+Combine Clips (File.ai or Fal) → Final Video → Update status done
+Part 9 — Integration tests Server integration (Vitest + Supertest style)
+
+Copy// apps/server/src/escape.int.test.ts
+import { describe, it, expect } from "vitest";
+import { escapeTranscript, generateN8nBlueprint } from "./escape.js";
+
+describe("escape engine", () => {
+  it("summarizes transcript", async () => {
+    const res = await escapeTranscript({ sourceId:"x" }, "Video describes a 3-step UGC generator...");
+    expect(res.sections.Blueprint).toBeTruthy();
+  });
+  it("produces n8n blueprint skeleton", async () => {
+    const bp = await generateN8nBlueprint({ id:"1", sections:{}, components:[] });
+    expect(bp.kind).toBe("n8n");
+    expect(bp.json.nodes.length).toBeGreaterThan(5);
+  });
+});
+Web smoke test (Playwright minimal)
+
+Copy# install
+pnpm -F @apps/web add -D @playwright/test
+tests/basic.spec.ts
+
+Copyimport { test, expect } from "@playwright/test";
+test("loads and escapes", async ({ page }) => {
+  await page.goto("http://localhost:5173");
+  await page.getByRole("textbox").fill("Sample transcript...");
+  await page.getByRole("button", { name: "Escape" }).click();
+  await expect(page.locator("pre")).toBeVisible();
+});
+Flutter integration (Widget test skeleton)
+
+Copy// test/app_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:apps_mobile/main.dart';
+
+void main() {
+  testWidgets('Renders Escape screen', (tester) async {
+    await tester.pumpWidget(const EscapeMobile());
+    expect(find.text('Escape Studio'), findsOneWidget);
+  });
+}
+Part 10 — Environment variables
+
+PROVIDER_DEFAULT=openai
+OPENAI_API_KEY, ANTHROPIC_API_KEY, GOOGLE_API_KEY
+N8N_BASE_URL, N8N_API_KEY
+KAI_API_KEY, FAL_API_KEY, FILEAI_API_KEY
+CLOUDINARY_URL
+DATABASE_URL, REDIS_URL
+STRIPE_KEY
+TAVILY_API_KEY
+Part 11 — AI choice and ultra thinking
+
+Frontend toggles: Provider (OpenAI/Anthropic/Google/Local), Ultra thinking (multi-pass internal prompt in agent.ts, chain-of-thought hidden; final output concise), Web search verification (call Tavily to validate tool names/links and add citations to sections).
+Part 12 — Subscription/limits
+
+Workspace plans: Free (X escapes/month), Pro (higher limits, n8n export), Team (collab + batch).
+Implement Stripe Checkout; store plan + quotas in Postgres; middleware enforces remaining credits on /escape and /blueprints.
+Part 13 — Runbook
+
+Local: pnpm i; pnpm dev:server; pnpm dev:web; flutter run apps_mobile
+Configure service accounts for Google Sheets and Cloudinary.
+Import the provided CSVs as tabs: Inputs, Prompts, Images, Videos, Outputs.
+Import the generated n8n JSON; wire credentials; test one row with status=create.
+If you’d like, I can:
+
+Fill in a ready-to-import n8n JSON with exact node types for your n8n version.
+Provide a Google Apps Script to mirror CSV tabs into a single template spreadsheet.
+Add a Notion/Confluence export renderer.
+Wire a model switcher UI with cost preview before run.
+Copy
+ UltraThinking...█
+target_users: Small business and marketing agency 
+tech_stack: react native  flutter  next Jazz
+monetization: Subscription
