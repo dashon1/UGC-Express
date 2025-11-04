@@ -17,15 +17,15 @@
       },
       "3": {
         "id": "3",
-        "content": "Build n8n workflow processing engine",
-        "details": "1. Create n8n JSON parser to extract workflow structure\n2. Implement workflow-to-app converter (blueprint generator)\n3. Build DAG visualization engine\n4. Create escape editor for workflow customization\n5. Implement execution engine for running workflows\n6. Add support for the 4 workflow types: Marketing Agent, Influencer Ad Creative, Photo Shoot, UGC Video",
+        "content": "Build native MiniMax AI workflow engine",
+        "details": "1. Create native workflow definition format (replacing n8n JSON)\n2. Implement MiniMax AI-powered workflow executor\n3. Build DAG visualization for native workflows\n4. Create visual workflow editor for drag-and-drop automation building\n5. Implement execution engine using MiniMax AI capabilities\n6. Add support for the 4 workflow types: Marketing Agent, Influencer Ad Creative, Photo Shoot, UGC Video using native MiniMax AI",
         "status": "pending",
         "priority": "high"
       },
       "4": {
         "id": "4",
-        "content": "Develop AI agent integration system",
-        "details": "1. Implement agent router for multiple AI models (OpenAI, Claude, etc.)\n2. Create prompt management system\n3. Build cost tracking and quota management\n4. Implement AI agent memory buffer system\n5. Add support for agent tools and function calling\n6. Create agent guidance system for workflow building",
+        "content": "Develop MiniMax AI integration system",
+        "details": "1. Implement native MiniMax AI API integration as primary engine\n2. Create prompt management system for MiniMax AI workflows\n3. Build cost tracking and quota management for MiniMax AI usage\n4. Implement AI agent memory buffer system using MiniMax AI\n5. Add support for MiniMax AI tools and function calling\n6. Create agent guidance system for workflow building using MiniMax AI\n7. Add fallback support for other AI models (OpenAI, Claude) if needed",
         "status": "pending",
         "priority": "high"
       },
@@ -46,7 +46,7 @@
       "7": {
         "id": "7",
         "content": "Implement third-party integrations",
-        "details": "1. Google Sheets API integration for data input/output\n2. Cloudinary integration for image/video processing\n3. KAI/Fal/File.ai API integrations for AI services\n4. n8n API integration for workflow import/export\n5. Stripe integration for subscription billing\n6. Add webhook support for external triggers",
+        "details": "1. Google Sheets API integration for data input/output\n2. Cloudinary integration for image/video processing\n3. MiniMax AI native integrations and toolkits\n4. Stripe integration for subscription billing\n5. Add webhook support for external triggers\n6. Email/SMS notification integrations\n7. Social media platform integrations (Twitter, Instagram, TikTok)",
         "status": "pending",
         "priority": "medium"
       },
