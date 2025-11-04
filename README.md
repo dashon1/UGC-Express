@@ -4,7 +4,7 @@ A production-ready workflow automation platform showcasing native MiniMax AI cap
 
 ## Live Demo
 
-**Production URL**: https://fguapobeavqm.space.minimax.io
+**Production URL**: https://gxrm6dvd4se8.space.minimax.io
 
 **Test Account**:
 - Email: rksohang@minimax.com
@@ -12,6 +12,7 @@ A production-ready workflow automation platform showcasing native MiniMax AI cap
 
 **Mode**: Currently running in simulation mode (no API keys configured)
 **Status**: Production-ready - add MiniMax AI API keys to enable full production mode
+**New**: Interactive onboarding flow for new users
 
 ## Overview
 
@@ -32,7 +33,18 @@ This prototype demonstrates a native MiniMax AI workflow automation engine desig
 - Better UX with proper signup flow
 - Email confirmation support
 
+**3. Comprehensive Onboarding Flow**
+- Interactive 5-step guided tour for new users
+- Explains platform capabilities and features
+- Showcases 4 workflow templates
+- Visual builder tutorial
+- Cost tracking overview
+- Skip/resume functionality
+- Tutorial button for returning users
+
 **How to Enable Production Mode**: Simply add MiniMax AI API keys to Supabase environment variables - no code changes required. See `MINIMAX_AI_INTEGRATION.md` for details.
+
+**Onboarding Documentation**: See `ONBOARDING_GUIDE.md` for complete onboarding system documentation.
 
 ## Key Features
 
@@ -69,6 +81,8 @@ Four ready-to-use workflow templates:
 - Responsive design (desktop, tablet, mobile)
 - Intuitive navigation
 - Real-time feedback
+- **Interactive onboarding flow** for new users
+- Tutorial mode for returning users
 
 ## Technical Architecture
 

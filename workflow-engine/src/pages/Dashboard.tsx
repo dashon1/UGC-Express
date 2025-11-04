@@ -12,8 +12,11 @@ import {
   Sparkles,
   Image,
   Video,
-  Bot
+  Bot,
+  HelpCircle
 } from 'lucide-react'
+import { useOnboarding } from '../hooks/useOnboarding'
+import InteractiveOnboarding from '../components/onboarding/InteractiveOnboarding'
 
 interface DashboardProps {
   user: User
@@ -25,11 +28,13 @@ export default function Dashboard({ user }: DashboardProps) {
   const [templates, setTemplates] = useState<Workflow[]>([])
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({ total: 0, executions: 0, cost: 0 })
+  const { loadOnboardingState, startOnboarding } = useOnboarding()
 
   useEffect(() => {
     loadWorkflows()
     loadTemplates()
     loadStats()
+    loadOnboardingState(user.id)
   }, [user])
 
   const loadWorkflows = async () => {
@@ -133,6 +138,8 @@ export default function Dashboard({ user }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-gray-900">
+      <InteractiveOnboarding />
+      
       <nav className="bg-gray-800 border-b border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
@@ -143,6 +150,15 @@ export default function Dashboard({ user }: DashboardProps) {
               <span className="text-xl font-bold text-white">MiniMax AI Workflow Engine</span>
             </div>
             <div className="flex items-center gap-4">
+              <button
+                onClick={startOnboarding}
+                data-onboarding="tutorial-btn"
+                className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition"
+                title="Show tutorial"
+              >
+                <HelpCircle className="w-4 h-4" />
+                <span className="text-sm">Tutorial</span>
+              </button>
               <span className="text-gray-300 text-sm">{user.email}</span>
               <button
                 onClick={handleSignOut}
@@ -158,7 +174,7 @@ export default function Dashboard({ user }: DashboardProps) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+          <div className="bg-gray-800 rounded-xl p-6 border border-gray-700" data-onboarding="stats-workflows">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-gray-400 text-sm">Total Workflows</p>
@@ -200,16 +216,21 @@ export default function Dashboard({ user }: DashboardProps) {
             <h2 className="text-2xl font-bold text-white">Workflow Templates</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {templates.map((template) => {
+            {templates.map((template, index) => {
               const firstStepType = template.workflow_schema.steps[0]?.type || 'ai_agent'
               return (
-                <div key={template.id} className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-purple-500 transition cursor-pointer">
+                <div 
+                  key={template.id} 
+                  className="bg-gray-800 rounded-xl p-6 border border-gray-700 hover:border-purple-500 transition cursor-pointer"
+                  data-onboarding={`template-card-${index}`}
+                >
                   <div className="flex items-start justify-between mb-4">
                     <div className="bg-purple-600/20 p-3 rounded-lg">
                       {getWorkflowIcon(firstStepType)}
                     </div>
                     <button
                       onClick={() => useTemplate(template)}
+                      data-onboarding-action="use-template"
                       className="px-3 py-1 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition"
                     >
                       Use Template
@@ -231,6 +252,7 @@ export default function Dashboard({ user }: DashboardProps) {
             <h2 className="text-2xl font-bold text-white">My Workflows</h2>
             <Link
               to="/builder"
+              data-onboarding="create-workflow-btn"
               className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition"
             >
               <Plus className="w-5 h-5" />
