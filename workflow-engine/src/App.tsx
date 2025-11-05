@@ -13,6 +13,8 @@ import UserManagement from './pages/UserManagement'
 import Integrations from './pages/Integrations'
 import EnhancedCRM from './pages/EnhancedCRM'
 import ApprovalDashboard from './pages/ApprovalDashboard'
+import ToolMarketplace from './pages/ToolMarketplace'
+import ToolManagement from './pages/ToolManagement'
 
 const queryClient = new QueryClient()
 
@@ -57,6 +59,8 @@ function App() {
             <Route path="/admin/users" element={user ? <UserManagement user={user} /> : <Navigate to="/login" />} />
             <Route path="/admin/crm" element={user ? <EnhancedCRM user={user} /> : <Navigate to="/login" />} />
             <Route path="/admin/approvals" element={user ? <ApprovalDashboard user={user} /> : <Navigate to="/login" />} />
+            <Route path="/tools" element={user ? <ToolMarketplace user={user} /> : <Navigate to="/login" />} />
+            <Route path="/tools/manage" element={user ? <ToolManagement user={user} /> : <Navigate to="/login" />} />
           </Routes>
         </Router>
       </ThemeProvider>
