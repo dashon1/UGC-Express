@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { User } from '@supabase/supabase-js'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase, Workflow } from '../lib/supabase'
+import { useTheme } from '../lib/theme'
 import { 
   Workflow as WorkflowIcon, 
   Plus, 
@@ -10,17 +11,22 @@ import {
   DollarSign,
   LogOut,
   Sparkles,
-  Image,
+  Image as ImageIcon,
   Video,
   Bot,
   HelpCircle,
   Lightbulb,
-  BarChart3
+  BarChart3,
+  Sun,
+  Moon,
+  Images,
+  Shield
 } from 'lucide-react'
 import { useOnboarding } from '../hooks/useOnboarding'
 import InteractiveOnboarding from '../components/onboarding/InteractiveOnboarding'
 import { AIAssistant } from '../components/AIAssistant'
 import { WorkflowAnalytics } from '../components/WorkflowAnalytics'
+import { ResultGallery } from '../components/ResultGallery'
 
 interface DashboardProps {
   user: User
@@ -28,11 +34,12 @@ interface DashboardProps {
 
 export default function Dashboard({ user }: DashboardProps) {
   const navigate = useNavigate()
+  const { theme, toggleTheme } = useTheme()
   const [workflows, setWorkflows] = useState<Workflow[]>([])
   const [templates, setTemplates] = useState<Workflow[]>([])
   const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({ total: 0, executions: 0, cost: 0 })
-  const [activeTab, setActiveTab] = useState<'workflows' | 'ai-insights' | 'analytics'>('workflows')
+  const [activeTab, setActiveTab] = useState<'workflows' | 'ai-insights' | 'analytics' | 'gallery'>('workflows')
   const [selectedWorkflowForAnalytics, setSelectedWorkflowForAnalytics] = useState<Workflow | null>(null)
   const { loadOnboardingState, startOnboarding } = useOnboarding()
 
@@ -128,7 +135,7 @@ export default function Dashboard({ user }: DashboardProps) {
   const getWorkflowIcon = (type: string) => {
     switch (type) {
       case 'ai_agent': return <Bot className="w-5 h-5" />
-      case 'image_generation': return <Image className="w-5 h-5" />
+      case 'image_generation': return <ImageIcon className="w-5 h-5" />
       case 'video_generation': return <Video className="w-5 h-5" />
       default: return <Sparkles className="w-5 h-5" />
     }
@@ -182,6 +189,21 @@ export default function Dashboard({ user }: DashboardProps) {
               <span className="text-xl font-bold text-white">MiniMax AI Workflow Engine</span>
             </div>
             <div className="flex items-center gap-4">
+              <Link
+                to="/admin"
+                className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition"
+                title="Admin Dashboard"
+              >
+                <Shield className="w-4 h-4" />
+                <span className="text-sm">Admin</span>
+              </Link>
+              <button
+                onClick={toggleTheme}
+                className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition"
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
               <button
                 onClick={startOnboarding}
                 data-onboarding="tutorial-btn"
@@ -254,6 +276,22 @@ export default function Dashboard({ user }: DashboardProps) {
                 <span>Analytics</span>
               </div>
               {activeTab === 'analytics' && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-400" />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab('gallery')}
+              className={`pb-4 px-2 font-medium transition-colors relative ${
+                activeTab === 'gallery'
+                  ? 'text-purple-400'
+                  : 'text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Images className="w-5 h-5" />
+                <span>Gallery</span>
+              </div>
+              {activeTab === 'gallery' && (
                 <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-400" />
               )}
             </button>
@@ -481,6 +519,10 @@ export default function Dashboard({ user }: DashboardProps) {
               </div>
             )}
           </div>
+        )}
+
+        {activeTab === 'gallery' && (
+          <ResultGallery user={user} />
         )}
       </div>
     </div>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { X, Wand2, Save } from 'lucide-react';
 import { PromptOptimizer } from './PromptOptimizer';
+import { ParameterControls } from './ParameterControls';
+import { FileUpload } from './FileUpload';
 
 interface StepConfigModalProps {
   step: {
@@ -138,6 +140,26 @@ export function StepConfigModal({ step, onSave, onClose }: StepConfigModalProps)
                   className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
+
+              {/* File Upload for AI Agent */}
+              <FileUpload
+                accept="image/*,video/*,audio/*"
+                label="Upload Context File (optional)"
+                onUpload={(fileUrl, fileData) => {
+                  setConfig({ 
+                    ...config, 
+                    contextFile: { url: fileUrl, ...fileData }
+                  })
+                }}
+              />
+
+              {/* AI Parameter Controls */}
+              <div className="border-t border-gray-700 pt-4">
+                <ParameterControls
+                  config={config}
+                  onChange={(newConfig) => setConfig({ ...config, ...newConfig })}
+                />
+              </div>
             </>
           )}
 
@@ -221,6 +243,18 @@ export function StepConfigModal({ step, onSave, onClose }: StepConfigModalProps)
                   Number of image variations (1-4)
                 </p>
               </div>
+
+              {/* File Upload for Reference Image */}
+              <FileUpload
+                accept="image/*"
+                label="Upload Reference Image (optional)"
+                onUpload={(fileUrl, fileData) => {
+                  setConfig({ 
+                    ...config, 
+                    referenceImage: { url: fileUrl, ...fileData }
+                  })
+                }}
+              />
             </>
           )}
 
@@ -284,6 +318,18 @@ export function StepConfigModal({ step, onSave, onClose }: StepConfigModalProps)
                   <option value="webm">WebM</option>
                 </select>
               </div>
+
+              {/* File Upload for Video Input */}
+              <FileUpload
+                accept="video/*,image/*"
+                label="Upload Source Media (optional)"
+                onUpload={(fileUrl, fileData) => {
+                  setConfig({ 
+                    ...config, 
+                    sourceMedia: { url: fileUrl, ...fileData }
+                  })
+                }}
+              />
             </>
           )}
 

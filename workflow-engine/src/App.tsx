@@ -2,11 +2,14 @@ import { useState, useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { supabase } from './lib/supabase'
+import { ThemeProvider } from './lib/theme'
 import { User } from '@supabase/supabase-js'
 import Dashboard from './pages/Dashboard'
 import WorkflowBuilder from './pages/WorkflowBuilder'
 import ExecutionMonitor from './pages/ExecutionMonitor'
 import Login from './pages/Login'
+import AdminDashboard from './pages/AdminDashboard'
+import UserManagement from './pages/UserManagement'
 
 const queryClient = new QueryClient()
 
@@ -39,14 +42,18 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <Routes>
-          <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
-          <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
-          <Route path="/builder/:id?" element={user ? <WorkflowBuilder user={user} /> : <Navigate to="/login" />} />
-          <Route path="/executions/:id?" element={user ? <ExecutionMonitor user={user} /> : <Navigate to="/login" />} />
-        </Routes>
-      </Router>
+      <ThemeProvider>
+        <Router>
+          <Routes>
+            <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+            <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+            <Route path="/builder/:id?" element={user ? <WorkflowBuilder user={user} /> : <Navigate to="/login" />} />
+            <Route path="/executions/:id?" element={user ? <ExecutionMonitor user={user} /> : <Navigate to="/login" />} />
+            <Route path="/admin" element={user ? <AdminDashboard user={user} /> : <Navigate to="/login" />} />
+            <Route path="/admin/users" element={user ? <UserManagement user={user} /> : <Navigate to="/login" />} />
+          </Routes>
+        </Router>
+      </ThemeProvider>
     </QueryClientProvider>
   )
 }

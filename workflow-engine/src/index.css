@@ -36,3 +36,87 @@ img {
 .fixed {
   position: fixed;
 }
+
+/* Custom Slider Styling */
+input[type="range"].slider-purple {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Slider track */
+input[type="range"].slider-purple::-webkit-slider-track {
+  background: #374151;
+  height: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+input[type="range"].slider-purple::-moz-range-track {
+  background: #374151;
+  height: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+/* Slider thumb */
+input[type="range"].slider-purple::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #9333ea;
+  cursor: pointer;
+  margin-top: -0.375rem;
+  transition: all 0.2s ease;
+}
+
+input[type="range"].slider-purple::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #9333ea;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+/* Slider thumb hover */
+input[type="range"].slider-purple::-webkit-slider-thumb:hover {
+  background: #a855f7;
+  transform: scale(1.1);
+}
+
+input[type="range"].slider-purple::-moz-range-thumb:hover {
+  background: #a855f7;
+  transform: scale(1.1);
+}
+
+/* Slider focus */
+input[type="range"].slider-purple:focus {
+  outline: none;
+}
+
+input[type="range"].slider-purple:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.3);
+}
+
+input[type="range"].slider-purple:focus::-moz-range-thumb {
+  box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.3);
+}
+
+/* Custom animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}

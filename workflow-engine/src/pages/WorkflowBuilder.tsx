@@ -14,9 +14,10 @@ import ReactFlow, {
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { supabase, Workflow, WorkflowStep } from '../lib/supabase'
-import { ArrowLeft, Save, Play, Bot, Image, Video, Sparkles, Camera, Settings } from 'lucide-react'
+import { ArrowLeft, Save, Play, Bot, Image, Video, Sparkles, Camera, Settings, Eye } from 'lucide-react'
 import { BuilderAssistant } from '../components/BuilderAssistant'
 import { StepConfigModal } from '../components/StepConfigModal'
+import { LivePreview } from '../components/LivePreview'
 
 interface WorkflowBuilderProps {
   user: User
@@ -41,6 +42,7 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
   const [edges, setEdges, onEdgesChange] = useEdgesState([])
   const [selectedStep, setSelectedStep] = useState<any>(null)
   const [stepConfigs, setStepConfigs] = useState<Map<string, any>>(new Map())
+  const [showPreview, setShowPreview] = useState(false)
 
   useEffect(() => {
     if (id) {
@@ -373,20 +375,49 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
           </div>
         </div>
 
-        {/* Center - ReactFlow Canvas */}
-        <div className="flex-1 bg-gray-900">
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
-            onConnect={onConnect}
-            fitView
-            className="bg-gray-900"
-          >
-            <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#374151" />
-            <Controls className="bg-gray-800 border border-gray-700" />
-          </ReactFlow>
+        {/* Center - ReactFlow Canvas and Live Preview */}
+        <div className="flex-1 flex flex-col bg-gray-900">
+          {/* ReactFlow Canvas */}
+          <div className={`${showPreview ? 'h-1/2' : 'flex-1'} transition-all`}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              fitView
+              className="bg-gray-900"
+            >
+              <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#374151" />
+              <Controls className="bg-gray-800 border border-gray-700" />
+            </ReactFlow>
+          </div>
+
+          {/* Live Preview Panel */}
+          {showPreview && (
+            <div className="h-1/2 border-t border-gray-700 overflow-y-auto p-6">
+              <LivePreview
+                workflowId={id || ''}
+                workflowSchema={{
+                  steps: nodes.map((node) => {
+                    const labelElement = node.data.label
+                    const stepName = labelElement.props.children[0].props.children[0].props.children[1].props.children
+                    const stepType = labelElement.props.children[1].props.children
+                    return {
+                      id: node.id,
+                      name: stepName,
+                      type: stepType,
+                      config: stepConfigs.get(node.id) || {}
+                    }
+                  })
+                }}
+                user={user}
+                onComplete={(results) => {
+                  console.log('Workflow preview completed:', results)
+                }}
+              />
+            </div>
+          )}
         </div>
 
         {/* Right Sidebar - AI Assistant */}
