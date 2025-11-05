@@ -10,6 +10,9 @@ import ExecutionMonitor from './pages/ExecutionMonitor'
 import Login from './pages/Login'
 import AdminDashboard from './pages/AdminDashboard'
 import UserManagement from './pages/UserManagement'
+import Integrations from './pages/Integrations'
+import EnhancedCRM from './pages/EnhancedCRM'
+import ApprovalDashboard from './pages/ApprovalDashboard'
 
 const queryClient = new QueryClient()
 
@@ -49,8 +52,11 @@ function App() {
             <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
             <Route path="/builder/:id?" element={user ? <WorkflowBuilder user={user} /> : <Navigate to="/login" />} />
             <Route path="/executions/:id?" element={user ? <ExecutionMonitor user={user} /> : <Navigate to="/login" />} />
+            <Route path="/integrations" element={user ? <Integrations user={user} /> : <Navigate to="/login" />} />
             <Route path="/admin" element={user ? <AdminDashboard user={user} /> : <Navigate to="/login" />} />
             <Route path="/admin/users" element={user ? <UserManagement user={user} /> : <Navigate to="/login" />} />
+            <Route path="/admin/crm" element={user ? <EnhancedCRM user={user} /> : <Navigate to="/login" />} />
+            <Route path="/admin/approvals" element={user ? <ApprovalDashboard user={user} /> : <Navigate to="/login" />} />
           </Routes>
         </Router>
       </ThemeProvider>

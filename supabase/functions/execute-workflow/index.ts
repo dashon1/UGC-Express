@@ -339,6 +339,16 @@ async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?:
                 cost = 0.01;
                 break;
 
+            // Integration nodes
+            case 'airtable':
+            case 'slack':
+            case 'google_sheets':
+            case 'email':
+            case 'webhook':
+                output = await executeIntegration(step, inputData, stepType, workflowId, supabaseUrl, serviceRoleKey);
+                cost = 0.001; // Minimal cost for integrations
+                break;
+
             default:
                 output = {
                     result: `Step ${step.name} executed`,
@@ -602,4 +612,142 @@ async function callMinimaxVideoGen(step: any, inputData: any, apiKey: string) {
         thumbnail: result.data?.thumbnail || result.thumbnail,
         mode: 'production'
     };
+}
+
+
+async function executeIntegration(step: any, inputData: any, integrationType: string, workflowId?: string, supabaseUrl?: string, serviceRoleKey?: string) {
+    try {
+        const config = step.config || {};
+        const integrationConfigId = config.integration_config_id;
+
+        if (!integrationConfigId) {
+            return {
+                success: false,
+                message: 'Integration not configured',
+                mode: 'skipped'
+            };
+        }
+
+        // Get the user ID from workflow
+        let userId = null;
+        if (workflowId && supabaseUrl && serviceRoleKey) {
+            const workflowResponse = await fetch(`${supabaseUrl}/rest/v1/workflows?id=eq.${workflowId}`, {
+                headers: {
+                    'Authorization': `Bearer ${serviceRoleKey}`,
+                    'apikey': serviceRoleKey,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (workflowResponse.ok) {
+                const workflows = await workflowResponse.json();
+                if (workflows.length > 0) {
+                    userId = workflows[0].user_id;
+                }
+            }
+        }
+
+        if (!userId) {
+            throw new Error('Unable to determine user ID');
+        }
+
+        // Build integration-specific payload
+        let integrationPayload: any = {
+            action: 'send_data',
+            configId: integrationConfigId,
+            userId
+        };
+
+        switch (integrationType) {
+            case 'airtable':
+                integrationPayload.data = inputData;
+                break;
+
+            case 'slack':
+                const messageTemplate = config.messageTemplate || 'Workflow completed: {workflow_output}';
+                const message = {
+                    text: messageTemplate.replace('{workflow_output}', JSON.stringify(inputData, null, 2)),
+                    blocks: config.richFormatting ? generateSlackBlocks(inputData) : undefined
+                };
+                integrationPayload.message = message;
+                break;
+
+            case 'google_sheets':
+                integrationPayload.data = inputData;
+                break;
+
+            case 'email':
+                const subjectTemplate = config.subjectTemplate || 'Workflow Result';
+                const bodyTemplate = config.bodyTemplate || 'Workflow output: {workflow_output}';
+                integrationPayload.emailData = {
+                    subject: subjectTemplate.replace('{workflow_name}', step.name),
+                    body: bodyTemplate.replace('{workflow_output}', JSON.stringify(inputData, null, 2))
+                };
+                break;
+
+            case 'webhook':
+                const payloadMapping = config.payloadMapping || {};
+                const mappedData: any = {};
+                for (const [key, value] of Object.entries(payloadMapping)) {
+                    mappedData[key] = inputData[value as string] || value;
+                }
+                integrationPayload.data = Object.keys(mappedData).length > 0 ? mappedData : inputData;
+                break;
+        }
+
+        // Call the appropriate integration edge function
+        const functionName = `integrate-${integrationType === 'google_sheets' ? 'sheets' : integrationType}`;
+        const integrationUrl = `${supabaseUrl}/functions/v1/${functionName}`;
+
+        const response = await fetch(integrationUrl, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${serviceRoleKey}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(integrationPayload)
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Integration failed: ${response.status} - ${errorText}`);
+        }
+
+        const result = await response.json();
+
+        return {
+            success: true,
+            integration_type: integrationType,
+            result: result.data,
+            mode: 'production'
+        };
+
+    } catch (error) {
+        console.error(`Integration ${integrationType} failed:`, error);
+        return {
+            success: false,
+            integration_type: integrationType,
+            error: error.message,
+            mode: 'error'
+        };
+    }
+}
+
+function generateSlackBlocks(data: any) {
+    return [
+        {
+            type: 'header',
+            text: {
+                type: 'plain_text',
+                text: 'Workflow Completed'
+            }
+        },
+        {
+            type: 'section',
+            text: {
+                type: 'mrkdwn',
+                text: `\`\`\`${JSON.stringify(data, null, 2)}\`\`\``
+            }
+        }
+    ];
 }

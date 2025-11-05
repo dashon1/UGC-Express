@@ -5,28 +5,28 @@
         "id": "1",
         "content": "Add End-of-Workflow Integration Nodes",
         "details": "Add new workflow node types for external integrations: 1) Airtable Integration Node - send workflow results to Airtable tables, 2) Slack Integration Node - send notifications/messages to Slack channels, 3) Google Sheets Integration Node - export data to Google Sheets, 4) Email Integration Node - send results via email, 5) Webhook Integration Node - send data to external URLs",
-        "status": "pending",
+        "status": "in_progress",
         "priority": "high"
       },
       "2": {
         "id": "2",
         "content": "Enhance Human-in-the-Loop Storage System",
         "details": "Add comprehensive user profile storage and human review capabilities: 1) User profile data storage (preferences, history, settings), 2) Approval workflow storage (pending approvals, review queues), 3) Comment and feedback storage for human reviews, 4) Version control for human edits/modifications, 5) Audit trail for all human interactions",
-        "status": "pending",
+        "status": "in_progress",
         "priority": "high"
       },
       "3": {
         "id": "3",
         "content": "Expand CRM Admin Integration",
         "details": "Build fully integrated CRM section in admin dashboard: 1) User profile management with detailed analytics, 2) Workflow execution history and performance metrics, 3) Human-in-the-loop review dashboard, 4) Integration status monitoring (Airtable, Slack, Google Sheets), 5) Customer journey tracking and automation insights",
-        "status": "pending",
+        "status": "in_progress",
         "priority": "high"
       },
       "4": {
         "id": "4",
         "content": "Implement External Service API Integrations",
         "details": "Add backend integration for external services: 1) Airtable API integration for data export, 2) Slack API integration for notifications, 3) Google Sheets API for data export, 4) Email service integration (SendGrid/Mailgun), 5) Webhook endpoints for custom integrations, 6) OAuth authentication for external services",
-        "status": "pending",
+        "status": "in_progress",
         "priority": "high"
       },
       "5": {

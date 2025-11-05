@@ -14,9 +14,10 @@ import ReactFlow, {
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 import { supabase, Workflow, WorkflowStep } from '../lib/supabase'
-import { ArrowLeft, Save, Play, Bot, Image, Video, Sparkles, Camera, Settings, Eye } from 'lucide-react'
+import { ArrowLeft, Save, Play, Bot, Image, Video, Sparkles, Camera, Settings, Eye, Database, MessageSquare, FileSpreadsheet, Mail, Webhook } from 'lucide-react'
 import { BuilderAssistant } from '../components/BuilderAssistant'
 import { StepConfigModal } from '../components/StepConfigModal'
+import { IntegrationConfigModal } from '../components/IntegrationConfigModal'
 import { LivePreview } from '../components/LivePreview'
 
 interface WorkflowBuilderProps {
@@ -24,11 +25,19 @@ interface WorkflowBuilderProps {
 }
 
 const nodeTypes = [
-  { type: 'ai_agent', label: 'AI Agent', icon: Bot, color: 'bg-blue-600' },
-  { type: 'image_generation', label: 'Image Generation', icon: Image, color: 'bg-purple-600' },
-  { type: 'video_generation', label: 'Video Generation', icon: Video, color: 'bg-pink-600' },
-  { type: 'photo_automation', label: 'Photo Automation', icon: Camera, color: 'bg-green-600' },
-  { type: 'data_processing', label: 'Data Processing', icon: Sparkles, color: 'bg-orange-600' },
+  { type: 'ai_agent', label: 'AI Agent', icon: Bot, color: 'bg-blue-600', category: 'processing' },
+  { type: 'image_generation', label: 'Image Generation', icon: Image, color: 'bg-purple-600', category: 'processing' },
+  { type: 'video_generation', label: 'Video Generation', icon: Video, color: 'bg-pink-600', category: 'processing' },
+  { type: 'photo_automation', label: 'Photo Automation', icon: Camera, color: 'bg-green-600', category: 'processing' },
+  { type: 'data_processing', label: 'Data Processing', icon: Sparkles, color: 'bg-orange-600', category: 'processing' },
+]
+
+const integrationNodeTypes = [
+  { type: 'airtable', label: 'Airtable', icon: Database, color: 'bg-yellow-600', category: 'integration' },
+  { type: 'slack', label: 'Slack', icon: MessageSquare, color: 'bg-red-600', category: 'integration' },
+  { type: 'google_sheets', label: 'Google Sheets', icon: FileSpreadsheet, color: 'bg-emerald-600', category: 'integration' },
+  { type: 'email', label: 'Email', icon: Mail, color: 'bg-cyan-600', category: 'integration' },
+  { type: 'webhook', label: 'Webhook', icon: Webhook, color: 'bg-indigo-600', category: 'integration' },
 ]
 
 export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
@@ -99,7 +108,8 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
   }
 
   const createNodeLabel = (stepName: string, stepType: string, stepId: string) => {
-    const nodeTypeInfo = nodeTypes.find(t => t.type === stepType)
+    const allNodeTypes = [...nodeTypes, ...integrationNodeTypes]
+    const nodeTypeInfo = allNodeTypes.find(t => t.type === stepType)
     const Icon = nodeTypeInfo?.icon || Sparkles
 
     return (
@@ -164,7 +174,8 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
   )
 
   const addNode = (type: string) => {
-    const nodeType = nodeTypes.find(t => t.type === type)
+    const allNodeTypes = [...nodeTypes, ...integrationNodeTypes]
+    const nodeType = allNodeTypes.find(t => t.type === type)
     if (!nodeType) return
 
     const stepId = `step_${Date.now()}`
@@ -346,9 +357,23 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Sidebar - Step Types */}
         <div className="w-64 bg-gray-800 border-r border-gray-700 p-4 overflow-y-auto">
-          <h3 className="text-white font-semibold mb-4">Add Steps</h3>
-          <div className="space-y-2">
+          <h3 className="text-white font-semibold mb-3">Processing Steps</h3>
+          <div className="space-y-2 mb-6">
             {nodeTypes.map((nodeType) => (
+              <button
+                key={nodeType.type}
+                onClick={() => addNode(nodeType.type)}
+                className={`w-full flex items-center gap-3 px-4 py-3 ${nodeType.color} hover:opacity-80 text-white rounded-lg transition`}
+              >
+                <nodeType.icon className="w-5 h-5" />
+                <span className="text-sm font-medium">{nodeType.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <h3 className="text-white font-semibold mb-3">Integrations</h3>
+          <div className="space-y-2">
+            {integrationNodeTypes.map((nodeType) => (
               <button
                 key={nodeType.type}
                 onClick={() => addNode(nodeType.type)}
@@ -429,11 +454,22 @@ export default function WorkflowBuilder({ user }: WorkflowBuilderProps) {
 
       {/* Step Configuration Modal */}
       {selectedStep && (
-        <StepConfigModal
-          step={selectedStep}
-          onSave={handleSaveStepConfig}
-          onClose={() => setSelectedStep(null)}
-        />
+        <>
+          {integrationNodeTypes.find(t => t.type === selectedStep.type) ? (
+            <IntegrationConfigModal
+              step={selectedStep}
+              onSave={handleSaveStepConfig}
+              onClose={() => setSelectedStep(null)}
+              userId={user.id}
+            />
+          ) : (
+            <StepConfigModal
+              step={selectedStep}
+              onSave={handleSaveStepConfig}
+              onClose={() => setSelectedStep(null)}
+            />
+          )}
+        </>
       )}
     </div>
   )

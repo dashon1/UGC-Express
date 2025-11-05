@@ -20,7 +20,8 @@ import {
   Sun,
   Moon,
   Images,
-  Shield
+  Shield,
+  Plug
 } from 'lucide-react'
 import { useOnboarding } from '../hooks/useOnboarding'
 import InteractiveOnboarding from '../components/onboarding/InteractiveOnboarding'
@@ -189,6 +190,14 @@ export default function Dashboard({ user }: DashboardProps) {
               <span className="text-xl font-bold text-white">MiniMax AI Workflow Engine</span>
             </div>
             <div className="flex items-center gap-4">
+              <Link
+                to="/integrations"
+                className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition"
+                title="Integrations"
+              >
+                <Plug className="w-4 h-4" />
+                <span className="text-sm">Integrations</span>
+              </Link>
               <Link
                 to="/admin"
                 className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded-lg transition"

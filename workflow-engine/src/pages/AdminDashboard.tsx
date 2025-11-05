@@ -203,12 +203,18 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
               >
                 View All Users
               </Link>
-              <button
-                onClick={() => alert('Workflow analytics page coming soon!')}
-                className="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition text-left"
+              <Link
+                to="/admin/crm"
+                className="block w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition text-left"
               >
-                Workflow Analytics
-              </button>
+                Enhanced CRM Dashboard
+              </Link>
+              <Link
+                to="/admin/approvals"
+                className="block w-full px-4 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition text-left"
+              >
+                Approval Queue
+              </Link>
               <button
                 onClick={() => {
                   const csv = 'Platform,MiniMax AI Workflow Engine\nUsers,' + stats?.uniqueUsers + '\nWorkflows,' + stats?.totalWorkflows
@@ -222,12 +228,6 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
                 className="w-full px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition text-left"
               >
                 Export Reports
-              </button>
-              <button
-                onClick={() => alert('Ticket management page coming soon!')}
-                className="w-full px-4 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition text-left"
-              >
-                Manage Support Tickets
               </button>
             </div>
           </div>
