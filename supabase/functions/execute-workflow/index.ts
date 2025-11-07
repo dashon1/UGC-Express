@@ -283,7 +283,7 @@ async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?:
                     cost = 0.10;
                 } else {
                     // SIMULATION: Generate actual sample assets
-                    const sampleImage = await generateSampleImage(step, workflowId, supabaseUrl, serviceRoleKey);
+                    const sampleImage = await generateSampleImage(step, workflowId, userId, supabaseUrl, serviceRoleKey);
                     output = {
                         image_url: sampleImage.url,
                         prompt: step.config?.prompt || 'Generate creative ad',
@@ -317,7 +317,7 @@ async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?:
                     cost = 0.25;
                 } else {
                     // SIMULATION: Generate actual sample assets
-                    const sampleVideo = await generateSampleVideo(step, workflowId, supabaseUrl, serviceRoleKey);
+                    const sampleVideo = await generateSampleVideo(step, workflowId, userId, supabaseUrl, serviceRoleKey);
                     output = {
                         video_url: sampleVideo.url,
                         duration: step.config?.duration || 30,
@@ -757,17 +757,22 @@ function generateSlackBlocks(data: any) {
 }
 
 // Generate and save sample image assets
-async function generateSampleImage(step: any, workflowId: string, supabaseUrl: string, serviceRoleKey: string) {
+async function generateSampleImage(step: any, workflowId: string, userId: string, supabaseUrl: string, serviceRoleKey: string) {
     const timestamp = new Date().toISOString();
     const stepName = step.name || 'Generated Image';
     const fileName = `image_${stepName.replace(/\s+/g, '_').toLowerCase()}_${Date.now()}.png`;
     
     // Create a sample image using a placeholder service
     const imageUrl = `https://picsum.photos/1080/1080?random=${Date.now()}`;
+    const storagePath = `generated/${fileName}`;
     
     const assetData = {
-        asset_type: 'image/png',
+        user_id: userId,
+        workflow_id: workflowId,
+        asset_type: 'image',
         file_name: fileName,
+        file_size: 102400, // 100KB
+        storage_path: storagePath,
         file_url: imageUrl,
         preview_url: imageUrl,
         metadata: {
@@ -800,12 +805,14 @@ async function generateSampleImage(step: any, workflowId: string, supabaseUrl: s
             url: imageUrl
         };
     } else {
-        throw new Error('Failed to save sample image');
+        const errorText = await response.text();
+        console.error('Failed to save sample image:', errorText);
+        throw new Error(`Failed to save sample image: ${errorText}`);
     }
 }
 
 // Generate and save sample video assets
-async function generateSampleVideo(step: any, workflowId: string, supabaseUrl: string, serviceRoleKey: string) {
+async function generateSampleVideo(step: any, workflowId: string, userId: string, supabaseUrl: string, serviceRoleKey: string) {
     const timestamp = new Date().toISOString();
     const stepName = step.name || 'Generated Video';
     const fileName = `video_${stepName.replace(/\s+/g, '_').toLowerCase()}_${Date.now()}.mp4`;
@@ -813,10 +820,15 @@ async function generateSampleVideo(step: any, workflowId: string, supabaseUrl: s
     // Create a sample video using a placeholder service
     const videoUrl = `https://sample-videos.com/zip/10/mp4/SampleVideo_720x480_1mb.mp4`;
     const thumbnail = `https://picsum.photos/1280/720?random=${Date.now()}`;
+    const storagePath = `generated/${fileName}`;
     
     const assetData = {
-        asset_type: 'video/mp4',
+        user_id: userId,
+        workflow_id: workflowId,
+        asset_type: 'video',
         file_name: fileName,
+        file_size: 1024000, // 1MB
+        storage_path: storagePath,
         file_url: videoUrl,
         preview_url: thumbnail,
         metadata: {
@@ -850,6 +862,8 @@ async function generateSampleVideo(step: any, workflowId: string, supabaseUrl: s
             thumbnail: thumbnail
         };
     } else {
-        throw new Error('Failed to save sample video');
+        const errorText = await response.text();
+        console.error('Failed to save sample video:', errorText);
+        throw new Error(`Failed to save sample video: ${errorText}`);
     }
 }
