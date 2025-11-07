@@ -132,7 +132,8 @@ Deno.serve(async (req) => {
                     },
                     workflowId,
                     supabaseUrl,
-                    serviceRoleKey
+                    serviceRoleKey,
+                    userId
                 );
                 
                 totalCost += stepResult.cost;
@@ -250,7 +251,7 @@ Deno.serve(async (req) => {
     }
 });
 
-async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?: string, supabaseUrl?: string, serviceRoleKey?: string) {
+async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?: string, supabaseUrl?: string, serviceRoleKey?: string, userId?: string) {
     const stepType = step.type;
     let output = {};
     let cost = 0;
@@ -367,14 +368,40 @@ async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?:
 
     } catch (apiError) {
         console.error(`API call failed for ${step.name}, falling back to simulation:`, apiError);
-        // Fallback to simulation if API call fails
-        output = {
-            result: `Step ${step.name} executed (fallback)`,
-            error: 'API call failed, using simulation',
-            input: inputData,
-            mode: 'simulation'
-        };
-        cost = 0.01;
+        // Fallback to simulation if API call fails - generate and save actual assets
+        if (stepType === 'image_generation' && workflowId && supabaseUrl && serviceRoleKey && userId) {
+            const sampleImage = await generateSampleImage(step, workflowId, userId, supabaseUrl, serviceRoleKey);
+            output = {
+                image_url: sampleImage.url,
+                prompt: step.config?.prompt || 'Generate creative ad',
+                style: step.config?.style || 'modern',
+                dimensions: step.config?.dimensions || { width: 1080, height: 1080 },
+                mode: 'simulation',
+                asset_id: sampleImage.id
+            };
+            cost = 0.10;
+        } else if (stepType === 'video_generation' && workflowId && supabaseUrl && serviceRoleKey && userId) {
+            const sampleVideo = await generateSampleVideo(step, workflowId, userId, supabaseUrl, serviceRoleKey);
+            output = {
+                video_url: sampleVideo.url,
+                duration: step.config?.duration || 30,
+                format: step.config?.format || 'mp4',
+                resolution: step.config?.resolution || '1080p',
+                thumbnail: sampleVideo.thumbnail,
+                mode: 'simulation',
+                asset_id: sampleVideo.id
+            };
+            cost = 0.25;
+        } else {
+            // Generic simulation fallback
+            output = {
+                result: `Step ${step.name} executed (fallback)`,
+                error: 'API call failed, using simulation',
+                input: inputData,
+                mode: 'simulation'
+            };
+            cost = 0.01;
+        }
     }
 
     return { output, cost };
