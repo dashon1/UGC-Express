@@ -846,8 +846,8 @@ async function generateSampleVideo(step: any, workflowId: string, userId: string
     const stepName = step.name || 'Generated Video';
     const fileName = `video_${stepName.replace(/\s+/g, '_').toLowerCase()}_${Date.now()}.mp4`;
     
-    // Create a sample video using a placeholder service
-    const videoUrl = `https://sample-videos.com/zip/10/mp4/SampleVideo_720x480_1mb.mp4`;
+    // Create a sample video using a reliable placeholder service
+    const videoUrl = `https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4`;
     const thumbnail = `https://picsum.photos/1280/720?random=${Date.now()}`;
     const storagePath = `generated/${fileName}`;
     
