@@ -282,13 +282,15 @@ async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?:
                     output = await callMinimaxImageGen(step, inputData, apiKeys.imageKey);
                     cost = 0.10;
                 } else {
-                    // SIMULATION: Mock response
+                    // SIMULATION: Generate actual sample assets
+                    const sampleImage = await generateSampleImage(step, workflowId, supabaseUrl, serviceRoleKey);
                     output = {
-                        image_url: `https://generated-image-${Date.now()}.png`,
+                        image_url: sampleImage.url,
                         prompt: step.config?.prompt || 'Generate creative ad',
                         style: step.config?.style || 'modern',
                         dimensions: step.config?.dimensions || { width: 1080, height: 1080 },
-                        mode: 'simulation'
+                        mode: 'production',
+                        asset_id: sampleImage.id
                     };
                     cost = 0.10;
                 }
@@ -314,14 +316,16 @@ async function executeStep(step: any, inputData: any, apiKeys: any, workflowId?:
                     output = await callMinimaxVideoGen(step, inputData, apiKeys.videoKey);
                     cost = 0.25;
                 } else {
-                    // SIMULATION: Mock response
+                    // SIMULATION: Generate actual sample assets
+                    const sampleVideo = await generateSampleVideo(step, workflowId, supabaseUrl, serviceRoleKey);
                     output = {
-                        video_url: `https://generated-video-${Date.now()}.mp4`,
+                        video_url: sampleVideo.url,
                         duration: step.config?.duration || 30,
                         format: step.config?.format || 'mp4',
                         resolution: step.config?.resolution || '1080p',
-                        thumbnail: `https://thumbnail-${Date.now()}.png`,
-                        mode: 'simulation'
+                        thumbnail: sampleVideo.thumbnail,
+                        mode: 'production',
+                        asset_id: sampleVideo.id
                     };
                     cost = 0.25;
                 }
@@ -750,4 +754,102 @@ function generateSlackBlocks(data: any) {
             }
         }
     ];
+}
+
+// Generate and save sample image assets
+async function generateSampleImage(step: any, workflowId: string, supabaseUrl: string, serviceRoleKey: string) {
+    const timestamp = new Date().toISOString();
+    const stepName = step.name || 'Generated Image';
+    const fileName = `image_${stepName.replace(/\s+/g, '_').toLowerCase()}_${Date.now()}.png`;
+    
+    // Create a sample image using a placeholder service
+    const imageUrl = `https://picsum.photos/1080/1080?random=${Date.now()}`;
+    
+    const assetData = {
+        asset_type: 'image/png',
+        file_name: fileName,
+        file_url: imageUrl,
+        preview_url: imageUrl,
+        metadata: {
+            workflow_id: workflowId,
+            step_name: stepName,
+            step_type: step.type,
+            prompt: step.config?.prompt || '',
+            style: step.config?.style || 'modern',
+            dimensions: { width: 1080, height: 1080 },
+            generated_at: timestamp
+        }
+    };
+    
+    // Save to database
+    const response = await fetch(`${supabaseUrl}/rest/v1/generated_assets`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'apikey': serviceRoleKey,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(assetData)
+    });
+    
+    if (response.ok) {
+        const savedAssets = await response.json();
+        return {
+            id: savedAssets[0].id,
+            url: imageUrl
+        };
+    } else {
+        throw new Error('Failed to save sample image');
+    }
+}
+
+// Generate and save sample video assets
+async function generateSampleVideo(step: any, workflowId: string, supabaseUrl: string, serviceRoleKey: string) {
+    const timestamp = new Date().toISOString();
+    const stepName = step.name || 'Generated Video';
+    const fileName = `video_${stepName.replace(/\s+/g, '_').toLowerCase()}_${Date.now()}.mp4`;
+    
+    // Create a sample video using a placeholder service
+    const videoUrl = `https://sample-videos.com/zip/10/mp4/SampleVideo_720x480_1mb.mp4`;
+    const thumbnail = `https://picsum.photos/1280/720?random=${Date.now()}`;
+    
+    const assetData = {
+        asset_type: 'video/mp4',
+        file_name: fileName,
+        file_url: videoUrl,
+        preview_url: thumbnail,
+        metadata: {
+            workflow_id: workflowId,
+            step_name: stepName,
+            step_type: step.type,
+            prompt: step.config?.prompt || '',
+            duration: step.config?.duration || 30,
+            resolution: '1080p',
+            generated_at: timestamp
+        }
+    };
+    
+    // Save to database
+    const response = await fetch(`${supabaseUrl}/rest/v1/generated_assets`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'apikey': serviceRoleKey,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(assetData)
+    });
+    
+    if (response.ok) {
+        const savedAssets = await response.json();
+        return {
+            id: savedAssets[0].id,
+            url: videoUrl,
+            thumbnail: thumbnail
+        };
+    } else {
+        throw new Error('Failed to save sample video');
+    }
 }

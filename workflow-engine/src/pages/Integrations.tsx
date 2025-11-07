@@ -123,6 +123,9 @@ export default function Integrations({ user }: IntegrationsProps) {
   }
 
   const renderFormFields = () => {
+    console.log('renderFormFields called with selectedType:', selectedType)
+    console.log('formData:', formData)
+    
     switch (selectedType) {
       case 'airtable':
         return (
@@ -550,23 +553,92 @@ export default function Integrations({ user }: IntegrationsProps) {
                 <>
                   <p className="text-gray-400 mb-4">Select an integration type:</p>
                   <div className="grid grid-cols-2 gap-4">
-                    {integrationTypes.map((type) => (
-                      <button
-                        key={type.type}
-                        onClick={() => {
-                          setSelectedType(type.type)
-                          setFormData({ 
-                            integration_type: type.type,
-                            credentials: {},
-                            config: {}
-                          })
-                        }}
-                        className={`${type.color} p-6 rounded-lg hover:opacity-80 transition`}
-                      >
-                        <type.icon className="w-8 h-8 text-white mb-2" />
-                        <div className="text-white font-semibold">{type.label}</div>
-                      </button>
-                    ))}
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => {
+                  console.log('Integration type selected: airtable')
+                  setSelectedType('airtable')
+                  setFormData({ 
+                    integration_type: 'airtable',
+                    credentials: {},
+                    config: {}
+                  })
+                  console.log('FormData reset for: airtable')
+                }}
+                className="bg-yellow-600 p-6 rounded-lg hover:opacity-80 transition"
+              >
+                <Database className="w-8 h-8 text-white mb-2" />
+                <div className="text-white font-semibold">Airtable</div>
+              </button>
+
+              <button
+                onClick={() => {
+                  console.log('Integration type selected: slack')
+                  setSelectedType('slack')
+                  setFormData({ 
+                    integration_type: 'slack',
+                    credentials: {},
+                    config: {}
+                  })
+                  console.log('FormData reset for: slack')
+                }}
+                className="bg-red-600 p-6 rounded-lg hover:opacity-80 transition"
+              >
+                <MessageSquare className="w-8 h-8 text-white mb-2" />
+                <div className="text-white font-semibold">Slack</div>
+              </button>
+
+              <button
+                onClick={() => {
+                  console.log('Integration type selected: google_sheets')
+                  setSelectedType('google_sheets')
+                  setFormData({ 
+                    integration_type: 'google_sheets',
+                    credentials: {},
+                    config: {}
+                  })
+                  console.log('FormData reset for: google_sheets')
+                }}
+                className="bg-emerald-600 p-6 rounded-lg hover:opacity-80 transition"
+              >
+                <FileSpreadsheet className="w-8 h-8 text-white mb-2" />
+                <div className="text-white font-semibold">Google Sheets</div>
+              </button>
+
+              <button
+                onClick={() => {
+                  console.log('Integration type selected: email')
+                  setSelectedType('email')
+                  setFormData({ 
+                    integration_type: 'email',
+                    credentials: {},
+                    config: {}
+                  })
+                  console.log('FormData reset for: email')
+                }}
+                className="bg-cyan-600 p-6 rounded-lg hover:opacity-80 transition"
+              >
+                <Mail className="w-8 h-8 text-white mb-2" />
+                <div className="text-white font-semibold">Email</div>
+              </button>
+
+              <button
+                onClick={() => {
+                  console.log('Integration type selected: webhook')
+                  setSelectedType('webhook')
+                  setFormData({ 
+                    integration_type: 'webhook',
+                    credentials: {},
+                    config: {}
+                  })
+                  console.log('FormData reset for: webhook')
+                }}
+                className="bg-indigo-600 p-6 rounded-lg hover:opacity-80 transition"
+              >
+                <Webhook className="w-8 h-8 text-white mb-2" />
+                <div className="text-white font-semibold">Webhook</div>
+              </button>
+            </div>
                   </div>
                 </>
               ) : (

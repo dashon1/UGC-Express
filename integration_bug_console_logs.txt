@@ -1,0 +1,65 @@
+UGC Express Integration Bug - Console Debug Output
+==================================================
+
+Test Date: 2025-11-07 15:46:07
+Test Account: yhnkkerk@minimax.com
+Application URL: https://nzlgcvmvqdx2.space.minimax.io
+
+CONSOLE LOGS SUMMARY:
+====================
+
+The following console debug messages were captured during integration type selection testing:
+
+Test 1 - Clicked "Slack" Button:
+-------------------------------
+Error #1: Integration type selected: airtable
+Error #2: FormData reset for: airtable  
+Error #3: renderFormFields called with selectedType: airtable
+Error #4: formData: [object Object]
+
+Test 2 - Clicked "Google Sheets" Button:
+---------------------------------------
+Error #5: Integration type selected: airtable
+Error #6: FormData reset for: airtable
+Error #7: renderFormFields called with selectedType: airtable  
+Error #8: formData: [object Object]
+
+Test 3 - Clicked "Email" Button:
+------------------------------
+Error #9: Integration type selected: airtable
+Error #10: FormData reset for: airtable
+Error #11: renderFormFields called with selectedType: airtable
+Error #12: formData: [object Object]
+
+Test 4 - Clicked "Webhook" Button:
+---------------------------------
+Error #13: Integration type selected: airtable
+Error #14: FormData reset for: airtable
+Error #15: renderFormFields called with selectedType: airtable
+Error #16: formData: [object Object]
+
+Test 5 - Clicked "Airtable" Button (Control Test):
+-------------------------------------------------
+Error #17: Integration type selected: airtable
+Error #18: FormData reset for: airtable
+Error #19: renderFormFields called with selectedType: airtable
+Error #20: formData: [object Object]
+
+BUG PATTERN IDENTIFIED:
+======================
+
+Expected Behavior:
+- Slack button click should log "Integration type selected: slack"
+- Google Sheets button click should log "Integration type selected: google_sheets" 
+- Email button click should log "Integration type selected: email"
+- Webhook button click should log "Integration type selected: webhook"
+- Airtable button click should log "Integration type selected: airtable"
+
+Actual Behavior:
+- ALL integration type buttons (Slack, Google Sheets, Email, Webhook) incorrectly log "airtable"
+- Only the Airtable button correctly logs "airtable"
+- All forms load Airtable integration fields regardless of selected button
+
+IMPACT:
+=======
+This bug prevents users from setting up Slack, Google Sheets, Email, and Webhook integrations, as they all default to the Airtable configuration form.
