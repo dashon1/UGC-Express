@@ -59,7 +59,7 @@ export default function Login() {
             </div>
           </div>
           <h1 className="text-4xl font-bold text-white mb-2">UGC Express</h1>
-          <p className="text-gray-400 text-lg">Express Your Creativity, Automate Your Success</p>
+          <p className="text-gray-400 text-lg">UGC Express powered by AI Microtechlink Inc.</p>
         </div>
 
         <div className="bg-gray-800 rounded-xl p-8 shadow-2xl">
@@ -129,7 +129,7 @@ export default function Login() {
         </div>
 
         <div className="mt-8 text-center text-gray-400 text-sm">
-          <p>Built with MiniMax Agent</p>
+          <p><span className="font-medium text-white">UGC Express</span> powered by <span className="font-medium">AI Microtechlink Inc.</span></p>
         </div>
       </div>
     </div>
