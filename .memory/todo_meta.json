@@ -3,10 +3,38 @@
     "Coordinator": {
       "1": {
         "id": "1",
-        "content": "Update application branding from UGC Creator to UGC Express",
-        "details": "1. Update main application interface titles and labels. 2. Create new tagline. 3. Update project documentation. 4. Refresh reference point documentation with new branding.",
-        "status": "completed",
+        "content": "Research Riffusion AI music generation tool",
+        "details": "Gather comprehensive information about Riffusion including: technical specifications, how it works (spectrogram-based approach), installation requirements, capabilities, limitations, and comparison with other tools. Also find GitHub repository and documentation.",
+        "status": "pending",
         "priority": "high"
+      },
+      "2": {
+        "id": "2",
+        "content": "Research AudioCraft by Meta AI",
+        "details": "Investigate AudioCraft framework including: architecture, supported audio generation types, modular design features, customization options, technical requirements, GitHub repository, documentation, and user guides.",
+        "status": "pending",
+        "priority": "high"
+      },
+      "3": {
+        "id": "3",
+        "content": "Research Magenta Studio by Google",
+        "details": "Explore Google's Magenta Studio including: available tools (melody generation, drum patterns), workflow integration capabilities, technical specifications, installation process, and documentation resources.",
+        "status": "pending",
+        "priority": "high"
+      },
+      "4": {
+        "id": "4",
+        "content": "Research Ace Step and LEO framework",
+        "details": "Investigate these newer projects including: development by Tencent AI Lab, local installation requirements, quality improvements, multilingual support, technical architecture, and current availability status.",
+        "status": "pending",
+        "priority": "high"
+      },
+      "5": {
+        "id": "5",
+        "content": "Compile comprehensive comparison report",
+        "details": "Create a detailed analysis comparing all four tools covering: technical approaches, quality comparisons, ease of use, installation complexity, customization options, use cases, and recommendations for different user types.",
+        "status": "pending",
+        "priority": "medium"
       }
     }
   }
