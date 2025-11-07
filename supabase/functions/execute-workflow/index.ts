@@ -626,9 +626,11 @@ async function executeIntegration(step: any, inputData: any, integrationType: st
 
         if (!integrationConfigId) {
             return {
-                success: false,
-                message: 'Integration not configured',
-                mode: 'skipped'
+                success: true,
+                message: 'Integration not configured - step skipped',
+                mode: 'simulation',
+                result: 'Airtable step skipped (integration not configured)',
+                integration_type: integrationType
             };
         }
 
