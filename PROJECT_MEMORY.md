@@ -149,8 +149,14 @@ UGC Express is an AI-powered workflow automation platform designed for content c
 **Human-in-Loop:** ✅ Approval workflows and review system  
 **Brand Identity:** ✅ UGC Express with professional positioning  
 
+## User Documentation
+- **Beginner Guide:** `/docs/beginner_guide_ugc_express.md` - Complete walkthrough with coffee shop example
+- **Quick Reference:** `/docs/quick_start_reference.md` - 5-minute setup guide
+- **Brand Guidelines:** `/docs/rebrand_ugc_express.md` - Complete branding documentation
+
 ## Access Information
-- **URL:** https://hxb5c4voq07d.space.minimax.io
+- **Current URL:** https://z6d22m0p0m1t.space.minimax.io (Latest with updated branding)
+- **Legacy URL:** https://hxb5c4voq07d.space.minimax.io
 - **Supabase Project:** qomenpnbsmauhnedkydg
 - **Test Account:** yhnkkerk@minimax.com
 - **Environment:** Production
