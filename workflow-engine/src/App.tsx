@@ -15,6 +15,7 @@ import EnhancedCRM from './pages/EnhancedCRM'
 import ApprovalDashboard from './pages/ApprovalDashboard'
 import ToolMarketplace from './pages/ToolMarketplace'
 import ToolManagement from './pages/ToolManagement'
+import Footer from './components/Footer'
 
 const queryClient = new QueryClient()
 
@@ -49,19 +50,24 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <Router>
-          <Routes>
-            <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
-            <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
-            <Route path="/builder/:id?" element={user ? <WorkflowBuilder user={user} /> : <Navigate to="/login" />} />
-            <Route path="/executions/:id?" element={user ? <ExecutionMonitor user={user} /> : <Navigate to="/login" />} />
-            <Route path="/integrations" element={user ? <Integrations user={user} /> : <Navigate to="/login" />} />
-            <Route path="/admin" element={user ? <AdminDashboard user={user} /> : <Navigate to="/login" />} />
-            <Route path="/admin/users" element={user ? <UserManagement user={user} /> : <Navigate to="/login" />} />
-            <Route path="/admin/crm" element={user ? <EnhancedCRM user={user} /> : <Navigate to="/login" />} />
-            <Route path="/admin/approvals" element={user ? <ApprovalDashboard user={user} /> : <Navigate to="/login" />} />
-            <Route path="/tools" element={user ? <ToolMarketplace user={user} /> : <Navigate to="/login" />} />
-            <Route path="/tools/manage" element={user ? <ToolManagement user={user} /> : <Navigate to="/login" />} />
-          </Routes>
+          <div className="min-h-screen flex flex-col">
+            <div className="flex-1">
+              <Routes>
+                <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+                <Route path="/" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+                <Route path="/builder/:id?" element={user ? <WorkflowBuilder user={user} /> : <Navigate to="/login" />} />
+                <Route path="/executions/:id?" element={user ? <ExecutionMonitor user={user} /> : <Navigate to="/login" />} />
+                <Route path="/integrations" element={user ? <Integrations user={user} /> : <Navigate to="/login" />} />
+                <Route path="/admin" element={user ? <AdminDashboard user={user} /> : <Navigate to="/login" />} />
+                <Route path="/admin/users" element={user ? <UserManagement user={user} /> : <Navigate to="/login" />} />
+                <Route path="/admin/crm" element={user ? <EnhancedCRM user={user} /> : <Navigate to="/login" />} />
+                <Route path="/admin/approvals" element={user ? <ApprovalDashboard user={user} /> : <Navigate to="/login" />} />
+                <Route path="/tools" element={user ? <ToolMarketplace user={user} /> : <Navigate to="/login" />} />
+                <Route path="/tools/manage" element={user ? <ToolManagement user={user} /> : <Navigate to="/login" />} />
+              </Routes>
+            </div>
+            <Footer />
+          </div>
         </Router>
       </ThemeProvider>
     </QueryClientProvider>
