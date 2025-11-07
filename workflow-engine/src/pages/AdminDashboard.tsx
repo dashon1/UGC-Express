@@ -217,7 +217,7 @@ export function AdminDashboard({ user }: AdminDashboardProps) {
               </Link>
               <button
                 onClick={() => {
-                  const csv = 'Platform,MiniMax AI Workflow Engine\nUsers,' + stats?.uniqueUsers + '\nWorkflows,' + stats?.totalWorkflows
+                  const csv = 'Platform,UGC Express\nUsers,' + stats?.uniqueUsers + '\nWorkflows,' + stats?.totalWorkflows
                   const blob = new Blob([csv], { type: 'text/csv' })
                   const url = window.URL.createObjectURL(blob)
                   const a = document.createElement('a')

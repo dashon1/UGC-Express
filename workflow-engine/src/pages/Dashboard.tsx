@@ -187,7 +187,7 @@ export default function Dashboard({ user }: DashboardProps) {
               <div className="bg-purple-600 p-2 rounded-lg">
                 <WorkflowIcon className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">MiniMax AI Workflow Engine</span>
+              <span className="text-xl font-bold text-white">UGC Express</span>
             </div>
             <div className="flex items-center gap-4">
               <Link

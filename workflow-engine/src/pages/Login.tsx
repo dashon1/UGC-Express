@@ -58,8 +58,8 @@ export default function Login() {
               <Workflow className="w-8 h-8 text-white" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">MiniMax AI Workflow Engine</h1>
-          <p className="text-gray-400">Automate your workflows with native AI integration</p>
+          <h1 className="text-4xl font-bold text-white mb-2">UGC Express</h1>
+          <p className="text-gray-400 text-lg">Express Your Creativity, Automate Your Success</p>
         </div>
 
         <div className="bg-gray-800 rounded-xl p-8 shadow-2xl">
