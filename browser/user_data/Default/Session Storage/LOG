@@ -1,2 +1,3 @@
-2025/11/04-06:45:21.554 45c Creating DB /workspace/browser/user_data/Default/Session Storage since it was missing.
-2025/11/04-06:45:21.600 45c Reusing MANIFEST /workspace/browser/user_data/Default/Session Storage/MANIFEST-000001
+2025/11/07-06:46:54.582 c6e Reusing MANIFEST /workspace/browser/user_data/Default/Session Storage/MANIFEST-000001
+2025/11/07-06:46:54.587 c6e Recovering log #3
+2025/11/07-06:46:54.591 c6e Reusing old log /workspace/browser/user_data/Default/Session Storage/000003.log 

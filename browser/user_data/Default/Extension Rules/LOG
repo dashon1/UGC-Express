@@ -1,2 +1,3 @@
-2025/11/04-06:45:21.531 458 Creating DB /workspace/browser/user_data/Default/Extension Rules since it was missing.
-2025/11/04-06:45:21.564 458 Reusing MANIFEST /workspace/browser/user_data/Default/Extension Rules/MANIFEST-000001
+2025/11/07-06:46:43.290 c13 Reusing MANIFEST /workspace/browser/user_data/Default/Extension Rules/MANIFEST-000001
+2025/11/07-06:46:43.295 c13 Recovering log #3
+2025/11/07-06:46:43.298 c13 Reusing old log /workspace/browser/user_data/Default/Extension Rules/000003.log 

@@ -1,2 +1,3 @@
-2025/11/04-06:45:21.816 3f1 Creating DB /workspace/browser/user_data/Default/Service Worker/Database since it was missing.
-2025/11/04-06:45:21.832 3f1 Reusing MANIFEST /workspace/browser/user_data/Default/Service Worker/Database/MANIFEST-000001
+2025/11/07-06:46:43.101 c1e Reusing MANIFEST /workspace/browser/user_data/Default/Service Worker/Database/MANIFEST-000001
+2025/11/07-06:46:43.111 c1e Recovering log #3
+2025/11/07-06:46:43.117 c1e Reusing old log /workspace/browser/user_data/Default/Service Worker/Database/000003.log 
