@@ -1,0 +1,21 @@
+📄 Extracted from page: UGC Express - Express Your Creativity, Automate Your Success
+URL: https://bomdq4jcrw52.space.minimax.io/
+
+Extracted content:
+```json
+{
+  "title": "UGC Express - Express Your Creativity, Automate Your Success",
+  "url": "https://bomdq4jcrw52.space.minimax.io/",
+  "summary": "The page displays a gallery of generated assets, which includes both images and videos. Under the 'Videos' section, two video files are listed by their filenames and dates. For each video, a 'Download' action is provided, indicating that users can obtain the video file. There are no embedded video players, play buttons, or interactive controls shown on the page content to directly play the videos within the browser.",
+  "key_points": [
+    "The page lists two generated video assets:",
+    "video_create_promotional_video_1763013492872.mp4 (dated 11/13/2025)",
+    "video_create_promotional_video_1762507581953.mp4 (dated 11/7/2025)",
+    "Each video entry includes a 'Download' option.",
+    "There are no visible video player components, play buttons, or other interactive video controls embedded on the page.",
+    "Video playability would need to be tested by downloading the video files and playing them using an external player, as there is no in-browser player provided in the content."
+  ],
+  "relevant_links": [],
+  "file_name": "ugc_express_video_elements.json"
+}
+```
