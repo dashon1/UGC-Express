@@ -15,6 +15,7 @@ import EnhancedCRM from './pages/EnhancedCRM'
 import ApprovalDashboard from './pages/ApprovalDashboard'
 import ToolMarketplace from './pages/ToolMarketplace'
 import ToolManagement from './pages/ToolManagement'
+import AIIllustrationGenerator from './pages/AIIllustrationGenerator'
 import Footer from './components/Footer'
 
 const queryClient = new QueryClient()
@@ -64,6 +65,7 @@ function App() {
                 <Route path="/admin/approvals" element={user ? <ApprovalDashboard user={user} /> : <Navigate to="/login" />} />
                 <Route path="/tools" element={user ? <ToolMarketplace user={user} /> : <Navigate to="/login" />} />
                 <Route path="/tools/manage" element={user ? <ToolManagement user={user} /> : <Navigate to="/login" />} />
+                <Route path="/ai-illustration-generator" element={user ? <AIIllustrationGenerator user={user} /> : <Navigate to="/login" />} />
               </Routes>
             </div>
             <Footer />
