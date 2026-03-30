@@ -1,271 +1,121 @@
-# MiniMax AI Workflow Engine - Prototype
+# UGC Express
 
-A production-ready workflow automation platform showcasing native MiniMax AI capabilities for business users.
+A powerful AI-powered content generation and workflow automation platform for creating marketing content at scale.
 
-## Live Demo
+![UGC Express](https://img.shields.io/badge/version-1.0.0-blue)
+![React](https://img.shields.io/badge/React-18+-61DAFB)
+![Supabase](https://img.shields.io/badge/Supabase-Enabled-3FCF8E)
 
-**Production URL**: https://gxrm6dvd4se8.space.minimax.io
+## 🚀 Features
 
-**Test Account**:
-- Email: rksohang@minimax.com
-- Password: gLIywGwGsX
+### Core Capabilities
+- **Workflow Builder** - Visual drag-and-drop workflow editor for content generation
+- **AI Illustration Generator** - Upload base images and generate style variations
+- **Content Gallery** - View and manage all generated assets
+- **Tool Management** - AI tool marketplace with registry
 
-**Mode**: Currently running in simulation mode (no API keys configured)
-**Status**: Production-ready - add MiniMax AI API keys to enable full production mode
-**New**: Interactive onboarding flow for new users
+### Supported Content Types
+- AI-generated images
+- Video generation
+- Photo automation
+- Text/copy generation
+- Multi-format content output
 
-## Overview
+### Integrations
+- Airtable
+- Slack
+- Google Sheets
+- Email
+- Webhooks
 
-This prototype demonstrates a native MiniMax AI workflow automation engine designed for non-technical users in small businesses and marketing agencies. It provides a visual drag-and-drop interface for creating, executing, and monitoring AI-powered workflows.
+## 🛠 Tech Stack
 
-### Production Enhancements (2025-11-04)
-
-**1. Real MiniMax AI Integration**
-- Production-ready API integration pattern implemented
-- Automatic detection of API key availability
-- Seamless switching between simulation and production modes
-- Graceful fallback system prevents failures
-- Mode indicator in all execution outputs
-
-**2. Enhanced User Signup**
-- Improved email validation with clear error messages
-- Automatic workspace creation for new users
-- Better UX with proper signup flow
-- Email confirmation support
-
-**3. Comprehensive Onboarding Flow**
-- Interactive 5-step guided tour for new users
-- Explains platform capabilities and features
-- Showcases 4 workflow templates
-- Visual builder tutorial
-- Cost tracking overview
-- Skip/resume functionality
-- Tutorial button for returning users
-
-**How to Enable Production Mode**: Simply add MiniMax AI API keys to Supabase environment variables - no code changes required. See `MINIMAX_AI_INTEGRATION.md` for details.
-
-**Onboarding Documentation**: See `ONBOARDING_GUIDE.md` for complete onboarding system documentation.
-
-## Key Features
-
-### 1. Visual Workflow Builder
-- Drag-and-drop interface using ReactFlow
-- Real-time workflow visualization (DAG)
-- 5 node types: AI Agent, Image Generation, Video Generation, Photo Automation, Data Processing
-- Auto-connecting workflow steps
-- Save and load workflows
-
-### 2. Pre-built Templates
-Four ready-to-use workflow templates:
-1. **Marketing Team Agent** - AI agent with memory and tools for campaign analysis
-2. **Influencer Ad Creative Generator** - Transform product images into ad creatives
-3. **eCommerce Photo Shoot Automation** - Automated product photography with enhancements
-4. **UGC Video Generation** - Generate user-generated content style videos
-
-### 3. Workflow Execution Engine
-- **Production-Ready MiniMax AI Integration** with automatic mode detection
-- **Dual-Mode Operation**: Seamlessly switches between simulation and production
-- Real-time execution monitoring
-- Step-by-step progress tracking
-- Cost calculation per step and total execution
-- Graceful fallback system for API failures
-
-### 4. Dashboard & Analytics
-- Workflow library management
-- Execution history tracking
-- Cost analytics
-- User workspace management
-
-### 5. User-Friendly Interface
-- Clean, modern design optimized for business users
-- Responsive design (desktop, tablet, mobile)
-- Intuitive navigation
-- Real-time feedback
-- **Interactive onboarding flow** for new users
-- Tutorial mode for returning users
-
-## Technical Architecture
-
-### Frontend
-- **Framework**: React 18.3 + TypeScript
-- **Build Tool**: Vite 6.0
-- **Styling**: Tailwind CSS 3.4
-- **Routing**: React Router 6
-- **Workflow Visualization**: ReactFlow 11
-- **State Management**: TanStack Query 5
-- **Icons**: Lucide React
-
-### Backend
-- **Platform**: Supabase
-- **Database**: PostgreSQL with Row Level Security (RLS)
-- **Edge Functions**: 3 serverless functions (Deno runtime)
-- **Storage**: Public bucket for workflow assets (50MB limit)
+- **Frontend**: React 18 + TypeScript + Vite + Tailwind CSS
+- **Backend**: Supabase (Edge Functions, Database, Auth, Storage)
+- **Database**: PostgreSQL
 - **Authentication**: Supabase Auth
 
-### Database Schema
-1. **workflows** - Workflow definitions with JSON schema
-2. **workflow_executions** - Execution history and status tracking
-3. **execution_steps** - Individual step executions
-4. **user_workspaces** - User workspace and cost management
+## 📋 Prerequisites
 
-### Edge Functions
-1. **execute-workflow** - Main workflow execution engine
-2. **workflow-management** - CRUD operations for workflows
-3. **get-workflow-cost** - Cost estimation calculator
+- Node.js 18+
+- pnpm (recommended) or npm
+- Supabase account
 
-## Workflow JSON Schema
+## 🔧 Installation
 
-Each workflow uses a custom JSON schema optimized for MiniMax AI:
+```bash
+# Clone the repository
+git clone https://github.com/dashon1/UGC-Express.git
+cd UGC-Express
 
-```json
-{
-  "version": "1.0",
-  "steps": [
-    {
-      "id": "step_1",
-      "name": "Market Analysis",
-      "type": "ai_agent",
-      "config": {
-        "model": "minimax-ai",
-        "tools": ["web_search", "data_analysis"],
-        "memory": true
-      }
-    }
-  ]
-}
+# Install dependencies
+cd workflow-engine
+pnpm install
+
+# Start development server
+pnpm dev
 ```
 
-### Supported Step Types
-- `ai_agent` - AI agent with memory and tools ($0.05/execution)
-- `image_generation` - Generate images from prompts ($0.10/image)
-- `photo_automation` - Automated photo processing ($0.15/set)
-- `video_generation` - Generate videos ($0.25/video)
-- `data_processing` - Process and transform data ($0.01/operation)
+## 📁 Project Structure
 
-## User Guide
+```
+UGC-Express/
+├── workflow-engine/          # React frontend application
+│   ├── src/
+│   │   ├── components/      # UI components
+│   │   ├── pages/           # Page components
+│   │   ├── hooks/           # Custom React hooks
+│   │   └── lib/             # Utilities
+│   └── dist/                # Built files
+├── supabase/
+│   └── functions/           # Supabase edge functions
+└── docs/                    # Documentation
+```
 
-### Getting Started
-1. **Sign In** - Use the test account or create a new account
-2. **Explore Templates** - Browse the 4 pre-built workflow templates
-3. **Create Workflow** - Click "Create Workflow" or "Use Template"
-4. **Build Workflow** - Drag and drop steps onto the canvas
-5. **Save Workflow** - Name your workflow and save
-6. **Run Workflow** - Execute and monitor in real-time
+## 🚀 Deployment
 
-### Creating a Workflow
-1. Navigate to Dashboard
-2. Click "Create Workflow" button
-3. Add workflow steps from the sidebar (AI Agent, Image Generation, etc.)
-4. Steps auto-connect in sequence
-5. Name your workflow and add description
-6. Click "Save" to persist
-7. Click "Run Workflow" to execute
+### Frontend
+Deploy the `workflow-engine/dist` folder to any static hosting service (Vercel, Netlify, etc.)
 
-### Using Templates
-1. From Dashboard, find "Workflow Templates" section
-2. Click "Use Template" on any template
-3. System creates a copy and opens in builder
-4. Customize if needed
-5. Save and run
+### Backend
+Deploy Supabase edge functions:
+```bash
+cd supabase/functions
+supabase functions deploy
+```
 
-### Monitoring Executions
-1. Click "Run" on any saved workflow
-2. View "Run Workflow" panel with JSON input
-3. Enter input data (e.g., `{"product": "shoes"}`)
-4. Click "Run Workflow"
-5. Monitor execution in real-time:
-   - Overall status and cost
-   - Individual step progress
-   - Step-by-step costs
-   - Final output data
+## 🔐 Environment Variables
 
-## Cost Tracking
+Create a `.env` file in `workflow-engine/`:
+```
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_anon_key
+```
 
-The system tracks costs at multiple levels:
-- **Per Step** - Individual step execution cost
-- **Per Execution** - Total cost for workflow run
-- **Per User** - Cumulative usage across all executions
+## 📖 Documentation
 
-Costs are displayed in USD with 4 decimal precision.
+See the `/docs` folder for detailed guides:
+- [Getting Started](docs/beginner_guide_ugc_express.md)
+- [Integration Setup](docs/UGC_Express_Integration_Setup_Report.md)
+- [API Reference](docs/copy_paste_scenarios.md)
 
-## Security Features
+## 🤝 Contributing
 
-- Row Level Security (RLS) on all database tables
-- User-scoped data access
-- Secure edge function execution
-- Authentication required for all operations
-- Service role key protection in edge functions
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing-feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-## Testing Results
+## 📄 License
 
-Comprehensive testing completed on 2025-11-04:
-- Authentication: PASSED
-- Dashboard functionality: PASSED
-- Workflow builder: PASSED
-- Template system: PASSED
-- Workflow execution: PASSED
-- Navigation & routing: PASSED
-- Responsive design: PASSED
+This project is proprietary software. All rights reserved.
 
-See `test-progress.md` for detailed test results.
+## 🔗 Links
 
-## Demo Workflows
+- **Live Demo**: [https://bomdq4jcrw52.space.minimax.io](https://bomdq4jcrw52.space.minimax.io)
+- **Backend**: [https://qomenpnbsmauhnedkydg.supabase.co](https://qomenpnbsmauhnedkydg.supabase.co)
 
-### 1. Marketing Team Agent
-3-step workflow for market analysis and strategy generation:
-- Market Analysis (AI Agent)
-- Strategy Generation (AI Agent)
-- Campaign Recommendations (Data Processing)
+---
 
-### 2. Influencer Ad Creative Generator
-3-step workflow for ad creative generation:
-- Product Image Analysis (Data Processing)
-- Creative Generation (Image Generation)
-- Caption Writing (AI Agent)
-
-### 3. eCommerce Photo Shoot Automation
-3-step workflow for product photography:
-- Image Processing (Photo Automation)
-- Generate Hero Shot (Image Generation)
-- Generate Lifestyle Shots (Image Generation)
-
-### 4. UGC Video Generation
-3-step workflow for video content:
-- Script Generation (AI Agent)
-- Video Production (Video Generation)
-- Thumbnail Creation (Image Generation)
-
-## Future Enhancements
-
-Potential areas for expansion:
-1. Real MiniMax AI API integration
-2. Advanced workflow logic (conditionals, loops)
-3. Workflow scheduling and automation
-4. Collaboration features (team workspaces)
-5. Workflow marketplace
-6. Analytics dashboard with insights
-7. Export/import workflow definitions
-8. Version control for workflows
-9. A/B testing for workflows
-10. Integration with external tools (Zapier, Make, etc.)
-
-## Technical Notes
-
-### Edge Function Execution
-The prototype simulates MiniMax AI workflow execution. Each step type has a predefined cost and output structure. In production, these would connect to actual MiniMax AI APIs.
-
-### Data Persistence
-All workflows and executions are stored in Supabase PostgreSQL with proper indexing and RLS policies.
-
-### Performance
-- Build size: ~617KB (gzipped: ~168KB)
-- Initial page load: <2s
-- Workflow execution: ~100ms per step simulation
-
-## Support
-
-For questions or issues, please refer to the comprehensive testing documentation in `test-progress.md`.
-
-## License
-
-Built with MiniMax Agent - 2025
+Built with ❤️ by MiniMax Agent
