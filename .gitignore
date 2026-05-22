@@ -1,28 +1,4 @@
 # ==============================================================================
-# UGC EXPRESS - GITIGNORE
-# ==============================================================================
-
-# Node.js
-node_modules/
-dist/
-build/
-*.log
-
-# Environment
-.env
-.env.local
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# ==============================================================================
 # COMPREHENSIVE .GITIGNORE TEMPLATE
 # ==============================================================================
 # This template covers most common development scenarios and tools
